@@ -7,6 +7,7 @@ import Arrow from '@/public/icons/arrow.svg';
 type FormValues = {
   email: string;
   message: string;
+  companyUrl: string;
 };
 type Props = {
   buttonText?: string;
@@ -25,33 +26,61 @@ export function ContactForm({
   show: boolean;
   setShow: (show: boolean) => void;
 }) {
-  const { register, handleSubmit, reset } = useForm<FormValues>();
+  const { register, handleSubmit, reset } = useForm<FormValues>({
+    defaultValues: {
+      email: '',
+      message: '',
+      companyUrl: '',
+    },
+  });
   const [error, setError] = useState<void | string>();
   const [success, setSuccess] = useState<boolean>(false);
+  const [submitting, setSubmitting] = useState<boolean>(false);
+  const [token, setToken] = useState<string>('');
+
+  const fetchToken = useCallback(async (signal?: AbortSignal) => {
+    try {
+      const resp = await fetch('/api/feedback', {
+        method: 'GET',
+        cache: 'no-store',
+        signal,
+      });
+      if (resp.ok) {
+        const data = (await resp.json()) as { token?: string };
+        if (data.token) {
+          setToken(data.token);
+        }
+      }
+    } catch {
+      // Ignore abort or transient fetch failures; submit handles retry/error
+    }
+  }, []);
 
   useEffect(() => {
-    // if (show) {
-    // document.body.style.overflowY = "hidden";
-    // } else {
-    // document.body.style.overflowY = "scroll";
-    // }
-    // return () => {
-    // document.body.style.overflowY = "scroll";
-    // };
-  }, [show]);
+    if (!show) {
+      return;
+    }
+    const controller = new AbortController();
+    fetchToken(controller.signal);
+    return () => {
+      controller.abort();
+    };
+  }, [show, fetchToken]);
 
   const clear = useCallback(() => {
     setShow(false);
     setSuccess(false);
+    setSubmitting(false);
+    setToken('');
     reset();
     setError();
-  }, []);
+  }, [reset, setShow]);
   const debounced = useMemo(
     () =>
       debounce(() => {
         clear();
       }, 3200),
-    [],
+    [clear],
   );
 
   useEffect(() => {
@@ -61,24 +90,68 @@ export function ContactForm({
     return () => {
       debounced.cancel();
     };
-  }, [success]);
+  }, [debounced, success]);
 
-  const doSubmit = useCallback(async (body: FormValues) => {
-    setError(undefined);
-    const resp = await fetch('/api/feedback', {
-      method: 'POST',
-      body: JSON.stringify(body),
-    }).catch((e) => {
-      console.log(e);
-      setError(e.message);
-    });
-    if (resp?.status === 200) {
-      setSuccess(true);
-    } else {
-      const result = await new Response(resp?.body).json();
-      setError(result.error);
-    }
-  }, []);
+  const doSubmit = useCallback(
+    async (body: FormValues) => {
+      if (submitting || success) {
+        return;
+      }
+      if (!token) {
+        fetchToken();
+        setError('Unable to verify form session. Please try again.');
+        return;
+      }
+      setError(undefined);
+      setSubmitting(true);
+      try {
+        const resp = await fetch('/api/feedback', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            ...body,
+            token,
+          }),
+        });
+        if (resp.ok) {
+          setSuccess(true);
+          return;
+        }
+        let result: { error?: string; code?: string } | null = null;
+        try {
+          result = (await resp.json()) as { error?: string; code?: string };
+        } catch {
+          // Non-JSON error response (e.g. edge WAF 429)
+        }
+        if (resp.status === 429) {
+          setError(
+            result?.error || 'Too many requests. Please try again later.',
+          );
+          return;
+        }
+        if (
+          result?.code === 'TOKEN_EXPIRED' ||
+          result?.code === 'INVALID_TOKEN'
+        ) {
+          fetchToken();
+        }
+        setError(
+          result?.error || 'Unable to send message. Please try again later.',
+        );
+      } catch (e) {
+        setError(
+          e instanceof Error
+            ? e.message
+            : 'Unable to send message. Please try again later.',
+        );
+      } finally {
+        setSubmitting(false);
+      }
+    },
+    [fetchToken, submitting, success, token],
+  );
   return (
     <div
       className={`transition-opacity ${
@@ -104,6 +177,19 @@ export function ContactForm({
           >
             <span className="text-lg opacity-80">{error ? error : null}</span>
           </div>
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -left-[9999px] h-0 w-0 overflow-hidden opacity-0"
+          >
+            <label htmlFor="companyUrl">Company URL</label>
+            <input
+              {...register('companyUrl')}
+              id="companyUrl"
+              type="text"
+              tabIndex={-1}
+              autoComplete="off"
+            />
+          </div>
           <div className="flex flex-col gap-2">
             <label htmlFor="email" className="text-[#EFF5FFB1]">
               Email address
@@ -112,6 +198,7 @@ export function ContactForm({
               {...register('email')}
               id="email"
               required
+              maxLength={254}
               aria-label="email address"
               type="email"
               placeholder="Enter your email"
@@ -125,6 +212,8 @@ export function ContactForm({
             <textarea
               {...register('message')}
               required
+              minLength={10}
+              maxLength={2000}
               aria-label="message"
               id="message"
               rows={5}
@@ -133,7 +222,7 @@ export function ContactForm({
           </div>
           <button
             type="submit"
-            disabled={Boolean(success)}
+            disabled={Boolean(success || submitting)}
             className={`flex flex-row gap-2 text-[16px] transition-all ${
               success
                 ? 'gradientBorderButton bg-black px-4 py-3'
@@ -145,6 +234,8 @@ export function ContactForm({
                 <>
                   Thanks for your interest! We will be contacting you shortly.
                 </>
+              ) : submitting ? (
+                <>Sending...</>
               ) : (
                 <>Send Message</>
               )}
