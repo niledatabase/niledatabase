@@ -602,6 +602,50 @@
     {
       "source": "/reference/api-reference/index",
       "destination": "/api-reference/databases/lists-credentials-for-a-database"
+    },
+    {
+      "source": "/ai-embeddings/nile-mcp-server",
+      "destination": "/ai-embeddings/model_context_protocol"
+    },
+    {
+      "source": "/ai-embeddings/pg_vector",
+      "destination": "/ai-embeddings/vectors/pg_vector"
+    },
+    {
+      "source": "/ai-embeddings/vector_database",
+      "destination": "/ai-embeddings/vectors/vector_database"
+    },
+    {
+      "source": "/tenant-management",
+      "destination": "/tenant-virtualization/tenant-management"
+    },
+    {
+      "source": "/tenant-sharing",
+      "destination": "/tenant-virtualization/tenant-sharing"
+    },
+    {
+      "source": "/partners/aws_bedrock",
+      "destination": "/integrations/aws_bedrock"
+    },
+    {
+      "source": "/partners/cohere",
+      "destination": "/integrations/cohere"
+    },
+    {
+      "source": "/tools/dbeaver",
+      "destination": "/postgres/tools/dbeaver"
+    },
+    {
+      "source": "/tools/psql",
+      "destination": "/postgres/tools/psql"
+    },
+    {
+      "source": "/postgres/postgres/:slug*",
+      "destination": "/postgres/:slug*"
+    },
+    {
+      "source": "/user-authentication/third-party/nextauth",
+      "destination": "/integrations/nextauth"
     }
   ]
 }
