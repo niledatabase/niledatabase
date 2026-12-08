@@ -646,6 +646,22 @@
     {
       "source": "/user-authentication/third-party/nextauth",
       "destination": "/integrations/nextauth"
+    },
+    {
+      "source": "/saas-examples",
+      "destination": "/getting-started/usecases/accounts"
+    },
+    {
+      "source": "/platform/integrations",
+      "destination": "/integrations/aws_bedrock"
+    },
+    {
+      "source": "/getting-started/schema_migrations/sqlalchemy",
+      "destination": "/getting-started/schema_migrations/alembic"
+    },
+    {
+      "source": "/reference/sdk-reference/javascript",
+      "destination": "/auth/sdk-reference/javascript/overview"
     }
   ]
 }
