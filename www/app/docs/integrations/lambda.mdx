@@ -182,7 +182,7 @@ export const db = drizzle(client.connect(), { logger: true });
 
 This means that the connection is initialized when the file is imported, during the initial "cold start" of the serverless application,
 and remains initialized as long as the virtual machine is running. Since in AWS Lambda, the virtual machine is reused between executions,
-this minimizes the connection overhead for all practical appluications.
+this minimizes the connection overhead for all practical applications.
 
 ### 7.3. The `serverless.yml` file
 

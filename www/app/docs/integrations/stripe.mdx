@@ -189,7 +189,7 @@ After the tenant is created, we can upgrade it to a paid tier. This is initiated
 </form>
 ```
 
-When a user clicks the button, it triggets `createCheckoutSession` which is a NextJS server action implemented in `app/tenants/[tenantid]/billing/checkout-actions.tsx`:
+When a user clicks the button, it triggers `createCheckoutSession` which is a NextJS server action implemented in `app/tenants/[tenantid]/billing/checkout-actions.tsx`:
 
 ```typescript
 export async function createCheckoutSession(formData: FormData) {
