@@ -392,6 +392,10 @@
               "integrations/modal",
               "integrations/netlify",
               "integrations/vercel",
+              "integrations/lambda",
+              "integrations/nextauth",
+              "integrations/stripe",
+              "integrations/cloudflare",
               "integrations/betterauth",
               "integrations/pipedream"
             ]
@@ -567,15 +571,15 @@
     },
     {
       "source": "/platform/integrations/lambda",
-      "destination": "/getting-started/getting-started"
+      "destination": "/integrations/lambda"
     },
     {
       "source": "/platform/integrations/nextauth",
-      "destination": "/getting-started/getting-started"
+      "destination": "/integrations/nextauth"
     },
     {
       "source": "/platform/integrations/stripe",
-      "destination": "/getting-started/getting-started"
+      "destination": "/integrations/stripe"
     },
     {
       "source": "/reference/api-reference/index",
@@ -596,22 +600,6 @@
     {
       "source": "/getting-started/examples/task_genius",
       "destination": "/ai-embeddings/introduction"
-    },
-    {
-      "source": "/integrations/lambda",
-      "destination": "/getting-started/getting-started"
-    },
-    {
-      "source": "/integrations/nextauth",
-      "destination": "/getting-started/getting-started"
-    },
-    {
-      "source": "/integrations/stripe",
-      "destination": "/getting-started/getting-started"
-    },
-    {
-      "source": "/integrations/cloudflare",
-      "destination": "/getting-started/getting-started"
     }
   ]
 }

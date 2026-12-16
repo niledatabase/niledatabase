@@ -1,0 +1,428 @@
+---
+title: 'Build SaaS with paid subscriptions - using Nile and Stripe'
+sidebarTitle: 'Stripe'
+icon: 'clock-ten'
+---
+
+In this quick tutorial, you will learn how to extend Nile's built-in tables with a Stripe subscription data, and how to use Stripe's API to manage subscriptions.
+
+<iframe
+  width="480"
+  height="270"
+  src="https://www.youtube.com/embed/DBmG6vcjH5M?si=up7822tnQK1k01Ka"
+  title="Add Payments and Subscriptions to your SaaS - with Stripe and Nile's Postgres"
+  frameBorder="0"
+  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+  allowFullScreen
+></iframe>
+
+## 1. Create a database
+
+1. Go to the [Nile console](https://console.thenile.dev) and create a workspace and database if you have not done so already.
+2. You should see a welcome message. Click on "Lets get started"
+   ![Nile welcome.](/images/nile-welcome.png)
+3. Give your workspace and database names, or you can accept the default auto-generated names.
+
+## 2. Extend the tenant table
+
+After you created a database, you will land in Nile's query editor. Stripe integration requires storing customer and subscription IDs.
+For that, we'll extend the built-in `tenants` table:
+
+```sql
+alter table tenants add column stripe_customer_id text;
+alter table tenants add column stripe_subscription_id text;
+alter table tenants add column tenant_tier varchar(16) default 'free';
+```
+
+If all went well, you'll see the new columns in the panel on the left side of the query editor.
+
+## 3. Get credentials
+
+In the left-hand menu, click on "Settings" and then select "Connection". Select the CLI icon and click "Generate credentials".
+Copy the four `NILEDB_` values and keep them somewhere safe. These give you access to the database.
+
+## 4. Sign up to Stripe and Create a Product
+
+1. Sign up for a [Stripe account](https://dashboard.stripe.com/register)
+2. Go to the [Stripe Dashboard](https://dashboard.stripe.com/test/dashboard) and click on "Developers" -> "API Keys", on the upper right corner.
+3. Copy the "Secret Key" and keep it somewhere safe. You'll need it later.
+4. On the left menu, click on "more +" and select "Product Catalog". Add a new product, and make sure you select "Recurring" as the pricing model. You can use the default values for the rest of the fields.
+
+## 5. Set the environment
+
+Enough GUI for now. Let's get to some code.
+
+If you haven't cloned this repository yet, now will be an excellent time to do so.
+
+```bash
+git clone https://github.com/niledatabase/niledatabase
+cd niledatabase/examples/quickstart/nextjs
+```
+
+This is the NextJS quickstart, a todo list app with sign up, login and tenants. You'll add subscriptions to it.
+
+Create a `.env.local` file with the Nile credentials and Stripe secret key you picked up in the previous steps.
+It should look something like this:
+
+```bash .env.local
+# Private env vars that should never show up in the browser
+# These are used by the server to connect to Nile database
+NILEDB_USER=018ad484-0d52-7274-8639-057814be60c3
+NILEDB_PASSWORD=0d11b8e5-fbbc-4639-be44-8ab72947ec5b
+NILEDB_API_URL=https://us-west-2.api.thenile.dev/v2/databases/<database_id>
+NILEDB_POSTGRES_URL=postgres://us-west-2.db.thenile.dev:5432/<database_name>
+STRIPE_SECRET_KEY=sk_test_51Nn2AgJ5...
+
+# The URL of this app. Stripe sends users back to it.
+NEXT_PUBLIC_BASE_PATH=http://localhost:6969
+```
+
+Install dependencies, and add Stripe's Node library:
+
+```bash
+npm install
+npm install stripe
+```
+
+## 6. Add subscriptions to the app
+
+There are a few moving pieces here, so let's break it down.
+
+The quickstart uses NextJS `app router`, so the application landing page is in `app/page.tsx`.
+All the signup and login methods eventually route users to `/tenants`, where they pick or create a tenant.
+We'll give each tenant a billing page and add the code for managing tenant subscriptions.
+
+### 6.1 Configuring Nile SDK
+
+The quickstart creates a single `nile` instance in `app/api/[...nile]/nile.ts`. It reads the environment variables we've set earlier, and its NextJS extension reads the current user's cookies.
+So every page, route and function in our app can use the same `nile` instance to access Nile APIs and DB.
+
+But, we need to make sure we are using the right user and tenant context. Create `lib/NileServer.ts` with a small helper that does this:
+
+```typescript lib/NileServer.ts
+import { nile } from '@/app/api/[...nile]/nile';
+
+export async function configureNile(tenantId: string) {
+  const user = await nile.users.getSelf();
+  if (user instanceof Response) {
+    throw new Error('user unavailable');
+  }
+  // Nile rejects queries if the user doesn't belong to the tenant
+  return nile.withContext({ tenantId, userId: user.id });
+}
+```
+
+`configureNile` gets the current user and returns a `nile` instance with the user and tenant context.
+After this point, we can use it to access the database and APIs, and it will use the right user and tenant context:
+queries only see the tenant's rows, and Nile rejects them if the user doesn't belong to the tenant.
+
+### 6.2 Creating a tenant
+
+When tenants are created, we initially create them in the `free` tier. The quickstart creates tenants in `app/tenants/tenant-actions.tsx`:
+
+```typescript
+const tenant = await nile.tenants.create(tenantName);
+```
+
+Note that we don't pass in a `tier` parameter. This is because we want to create the tenant in the default tier, which is `free`.
+We handled that when we extended `tenants` table with a column for the tenant tier:
+
+```sql
+alter table tenants add column tenant_tier varchar(16) default 'free';
+```
+
+New tenants should land on their billing page instead of their todo list. At the end of `createTenant`, change the redirect to:
+
+```typescript
+redirect(`/tenants/${tenantID}/billing`);
+```
+
+And in `app/tenants/page.tsx`, link existing tenants to their billing page too:
+
+```tsx
+<NextLink href={`/tenants/${tenant.id}/billing`} key={tenant.id}>
+```
+
+### 6.3 Creating a paid subscription
+
+After the tenant is created, we can upgrade it to a paid tier. This is initiated in the billing page. Create `app/tenants/[tenantid]/billing/page.tsx`:
+
+```tsx app/tenants/[tenantid]/billing/page.tsx
+import Link from 'next/link';
+import { Button } from '@/components/ui/button';
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from '@/components/ui/card';
+import { configureNile } from '@/lib/NileServer';
+import {
+  cancelSubscription,
+  createCheckoutSession,
+  redirectToStripePortal,
+} from './checkout-actions';
+
+export default async function Page({
+  params,
+}: {
+  params: Promise<{ tenantid: string }>;
+}) {
+  const tenantId = (await params).tenantid;
+  const tenantNile = await configureNile(tenantId);
+  // In the tenant context, the tenants table has only this tenant's row
+  const result = await tenantNile.query(
+    'SELECT name, tenant_tier FROM tenants',
+  );
+  const tenant = result.rows[0];
+
+  return (
+    <div className="flex flex-col gap-4">
+      <Link href="/tenants" className="text-sm hover:underline">
+        (Back to tenant selection)
+      </Link>
+      <h2 className="text-xl uppercase">
+        {tenant.name}&apos;s Plan and Billing
+      </h2>
+      <div className="grid grid-cols-2 gap-6">
+        <Card>
+          <CardHeader>
+            <CardTitle>Free Tier</CardTitle>
+            <CardDescription>$0/month</CardDescription>
+          </CardHeader>
+          <CardContent>
+            Free tier plan with very basic SaaS features. Enough to get a taste
+            of the product.
+          </CardContent>
+          <CardFooter>
+            {tenant.tenant_tier === 'free' ? (
+              <Button variant="outline" disabled>
+                Current Plan
+              </Button>
+            ) : (
+              <form action={cancelSubscription}>
+                <input type="hidden" name="tenantid" value={tenantId} />
+                <Button type="submit">Downgrade</Button>
+              </form>
+            )}
+          </CardFooter>
+        </Card>
+        <Card>
+          <CardHeader>
+            <CardTitle>Basic SaaS</CardTitle>
+            <CardDescription>$10/month</CardDescription>
+          </CardHeader>
+          <CardContent>
+            The basic tier delivers good value for the money. Great for startups
+            and small businesses.
+          </CardContent>
+          <CardFooter>
+            {tenant.tenant_tier === 'basic' ? (
+              <form action={redirectToStripePortal}>
+                <input type="hidden" name="tenantid" value={tenantId} />
+                <Button variant="outline" type="submit">
+                  Manage
+                </Button>
+              </form>
+            ) : (
+              <form action={createCheckoutSession}>
+                <input type="hidden" name="tenantid" value={tenantId} />
+                <Button type="submit">Upgrade</Button>
+              </form>
+            )}
+          </CardFooter>
+        </Card>
+      </div>
+    </div>
+  );
+}
+```
+
+The page uses `configureNile` to read the tenant's name and tier. Free tenants see an "Upgrade" button, and basic tenants see "Manage" and "Downgrade".
+
+When a user clicks "Upgrade", it triggers `createCheckoutSession`, which is a NextJS server action. Create `app/tenants/[tenantid]/billing/checkout-actions.tsx` with this action.
+We'll add the other two billing actions to the same file below.
+
+```typescript app/tenants/[tenantid]/billing/checkout-actions.tsx
+'use server';
+
+import { revalidatePath } from 'next/cache';
+import { redirect } from 'next/navigation';
+import Stripe from 'stripe';
+import { configureNile } from '@/lib/NileServer';
+
+const stripe = new Stripe(process.env.STRIPE_SECRET_KEY || '');
+
+export async function createCheckoutSession(formData: FormData) {
+  const tenantId = String(formData.get('tenantid'));
+  const prices = await stripe.prices.list();
+  const price = prices.data[0].id;
+
+  const session = await stripe.checkout.sessions.create({
+    billing_address_collection: 'auto',
+    line_items: [
+      {
+        price: price,
+        quantity: 1,
+      },
+    ],
+    mode: 'subscription',
+    success_url:
+      process.env.NEXT_PUBLIC_BASE_PATH +
+      `/api/checkout-success?session_id={CHECKOUT_SESSION_ID}&tenant_id=${tenantId}`,
+    cancel_url:
+      process.env.NEXT_PUBLIC_BASE_PATH + `/tenants/${tenantId}/billing`,
+  });
+  redirect(session.url || '/');
+}
+```
+
+What this does is:
+
+1. Call Stripe to get the price ID for the product (alternatively you can get it in Stripe's dashboard and use an environment variable for this).
+2. Call Stripe's API to create a checkout session. This is where we pass in the success and cancel URLs.
+   The success URL is a NextJS route that we'll see in a second. Note that we pass in the tenant ID as a query parameter in the success URL. This lets us identify the tenant when Stripe sends the user to the success URL, and upgrade the correct tenant.
+   The cancel URL simply takes the user back to the billing page.
+3. Redirect the user to Stripe's checkout page. Its URL is part of the session we just created.
+
+### 6.4 Handling Stripe's checkout success
+
+When the user completes the checkout process, Stripe sends them to the success URL we passed in earlier. Create the NextJS route for it in `app/api/checkout-success/route.ts`.
+This is where we upgrade the tenant to a paid tier and store its customer and subscription references in our `tenants` table:
+
+```typescript app/api/checkout-success/route.ts
+import { redirect } from 'next/navigation';
+import { type NextRequest } from 'next/server';
+import Stripe from 'stripe';
+import { configureNile } from '@/lib/NileServer';
+
+const stripe = new Stripe(process.env.STRIPE_SECRET_KEY || '');
+
+export async function GET(req: NextRequest) {
+  const tenantId = req.nextUrl.searchParams.get('tenant_id');
+  const sessionId = req.nextUrl.searchParams.get('session_id');
+  if (!tenantId || !sessionId) {
+    return new Response('Missing tenant_id or session_id', { status: 400 });
+  }
+
+  const checkoutSession = await stripe.checkout.sessions.retrieve(sessionId);
+  if (!checkoutSession.customer) {
+    return new Response('Checkout session has no customer', { status: 400 });
+  }
+
+  const tenantNile = await configureNile(tenantId);
+  // In the tenant context, this updates only this tenant's row
+  await tenantNile.query(
+    `UPDATE tenants
+     SET stripe_customer_id = $1,
+         stripe_subscription_id = $2,
+         tenant_tier = 'basic'`,
+    [checkoutSession.customer, checkoutSession.subscription],
+  );
+
+  redirect(`/tenants/${tenantId}/billing`);
+}
+```
+
+1. First we call Stripe to get the checkout session. This is where we get the customer ID and subscription ID.
+2. Then we use `configureNile` to get an instance of the tenant DB for the current user, using the tenant ID that we cleverly included in the success URL.
+3. Finally, we update the tenant's row in the `tenants` table with the customer and subscription IDs, and upgrade the tenant to the `basic` tier.
+
+### 6.5 Managing subscriptions
+
+We use Stripe's customer dashboard to let users manage their subscriptions.
+To direct users to the dashboard, we use Stripe's customer portal API. Add `redirectToStripePortal` to `app/tenants/[tenantid]/billing/checkout-actions.tsx`:
+
+```typescript
+export async function redirectToStripePortal(formData: FormData) {
+  const tenantId = String(formData.get('tenantid'));
+  const tenantNile = await configureNile(tenantId);
+
+  const resp = await tenantNile.query('SELECT stripe_customer_id FROM tenants');
+  const customerId = resp.rows[0].stripe_customer_id;
+
+  const returnUrl =
+    process.env.NEXT_PUBLIC_BASE_PATH + `/tenants/${tenantId}/billing`;
+
+  const portalSession = await stripe.billingPortal.sessions.create({
+    customer: customerId,
+    return_url: returnUrl,
+  });
+
+  redirect(portalSession.url);
+}
+```
+
+In order to call Stripe's API, we need the customer ID. We get it from the `tenants` table, and then call Stripe's API to create a portal session.
+We then redirect the user to the portal session URL, which takes the user to the customer dashboard.
+
+### 6.6 Downgrading a tenant
+
+A tenant who is subscribed to the "basic" tier can downgrade to the "free" tier. Add `cancelSubscription` to `app/tenants/[tenantid]/billing/checkout-actions.tsx`:
+
+```typescript
+export async function cancelSubscription(formData: FormData) {
+  const tenantId = String(formData.get('tenantid'));
+  const tenantNile = await configureNile(tenantId);
+
+  const resp = await tenantNile.query(
+    'SELECT stripe_subscription_id FROM tenants',
+  );
+  const subscriptionId = resp.rows[0].stripe_subscription_id;
+
+  await stripe.subscriptions.cancel(subscriptionId);
+  await tenantNile.query(
+    `UPDATE tenants SET tenant_tier = 'free', stripe_subscription_id = NULL`,
+  );
+
+  revalidatePath(`/tenants/${tenantId}/billing`);
+  redirect(`/tenants/${tenantId}/billing`);
+}
+```
+
+This is similar to the previous example, except that we use the tenant's subscription ID to call Stripe's `cancel` API and cancel the subscription.
+If this step succeeds, we downgrade the tenant in our database.
+
+## 7. Run the application
+
+```bash
+npm run dev
+```
+
+💡 Note: This example only works with Node 18 and above. You can check the version with `node -v`.
+
+Open [http://localhost:6969](http://localhost:6969) with your browser to see the result.
+
+If all went well, your browser should show you the first page in the app, asking you to login or sign up.
+
+After you sign up as a user of this example app, you'll be able to see this user by going back to Nile Console and looking at the users table
+
+```sql
+select * from users;
+```
+
+Login with the new user, and you can create a new tenant by clicking on the "Create tenant" button. This will take you into the example billing page.
+You can play around with this - upgrade and downgrade the tenant (use Stripe's test credit card number `4242 4242 4242 4242`),
+and see the changes in the database:
+
+```sql
+select * from tenants
+```
+
+Will show you the tenant tier and the Stripe customer and subscription IDs. Note that only paid tiers have a subscription ID.
+
+## 8. What's next?
+
+This example is a good starting point for introducing subscriptions, tiered plans and billing for your SaaS application and your tenants.
+You have also learned how to extend Nile's built-in tables with additional fields and use them in your application.
+
+Next steps could be to add more tiers, display past payments in the customer dashboard, or to add a webhook to handle Stripe's subscription events.
+
+You can learn more about Nile's tenant virtualization features in the following tutorials:
+
+- [Tenant management](/tenant-virtualization/tenant-management)
+- [Tenant isolation](/tenant-virtualization/tenant-isolation)
+
+And you can explore Nile's JS SDK in the [SDK reference](/auth/sdk-reference/javascript/overview).

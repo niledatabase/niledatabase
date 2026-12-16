@@ -1,0 +1,278 @@
+---
+title: 'Serverless Multi-tenant Backend with AWS Lambda'
+sidebarTitle: 'AWS Lambda'
+icon: 'clock-eight'
+---
+
+In this tutorial, you will learn how to use Nile's tenant virtualization from a serverless application, using a todo list application example.
+We'll use Drizzle as the ORM to interact with the database, Express as the web framework, NodeJS as the runtime and Serverless Framework for deployment.
+
+<iframe
+  width="480"
+  height="270"
+  src="https://www.youtube.com/embed/tikEF_zCw8g?si=AAhUcVw0IY6zDvkw"
+  title="Serverless Backend for SaaS with Nile and AWS Lambda"
+  frameBorder="0"
+  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+  allowFullScreen
+></iframe>
+
+## 1. Create a database
+
+1. Sign up for an invite to [Nile](https://thenile.dev) if you don't have one already
+2. You should see a welcome message. Click on "Lets get started"
+   ![Nile welcome.](/images/nile-welcome.png)
+3. Give your workspace and database names, or you can accept the default auto-generated names. In order to complete this quickstart in a browser, make sure you select to "Use Token in Browser".
+
+## 2. Create a table
+
+After you created a database, you will land in Nile's query editor. Since our application requires a table for storing all the "todos" this is a good time to create one:
+
+```sql
+  CREATE TABLE IF NOT EXISTS "todos" (
+    "id" uuid DEFAULT gen_random_uuid(),
+    "tenant_id" uuid,
+    "title" varchar(256),
+    "complete" boolean,
+    CONSTRAINT todos_tenant_id_id PRIMARY KEY("tenant_id","id")
+  );
+```
+
+You will see the new table in the panel on the left side of the screen, and you can expand it to view the columns.
+
+See the `tenant_id` column? By specifying this column, You are making the table **tenant aware**. The rows in it will belong to specific tenants. If you leave it out, the table is considered shared, more on this later.
+![Creating a table in Nile's admin dashboard](/images/gui-create-table.png)
+
+## 3. Get credentials
+
+In the left-hand menu, click on "Settings" and then select "Connection".
+
+Click on the Postgres button, then click "Generate Credentials" on the top right corner. Copy the connection string - it should now contain the credentials we just generated.
+
+## 4. Create the project
+
+Enough GUI for now. Let's get to some code.
+
+Create a project and install Express, `serverless-http`, Drizzle and the `pg` driver:
+
+```bash
+mkdir nile-lambda && cd nile-lambda
+npm init -y
+npm pkg set type=module
+npm install express serverless-http drizzle-orm pg
+```
+
+Create a `.env` file with the connection string you just copied from Nile Console. Make sure you don't include the word "psql". It should look something like this:
+
+```bash
+DATABASE_URL=postgres://user:password@us-west-2.db.thenile.dev:5432/mydb
+```
+
+## 5. Write the app
+
+`db.js` connects to Nile and describes the tables:
+
+```javascript
+import pg from 'pg';
+import { sql } from 'drizzle-orm';
+import { drizzle } from 'drizzle-orm/node-postgres';
+import {
+  boolean,
+  pgTable,
+  primaryKey,
+  text,
+  uuid,
+  varchar,
+} from 'drizzle-orm/pg-core';
+
+// Nile's built-in tenants table
+export const tenants = pgTable('tenants', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  name: text('name'),
+});
+
+export const todos = pgTable(
+  'todos',
+  {
+    id: uuid('id').defaultRandom(),
+    tenantId: uuid('tenant_id').notNull(),
+    title: varchar('title', { length: 256 }),
+    complete: boolean('complete'),
+  },
+  (t) => [primaryKey({ columns: [t.tenantId, t.id] })],
+);
+
+const pool = new pg.Pool({
+  connectionString: process.env.DATABASE_URL,
+  max: 1,
+});
+export const db = drizzle(pool);
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+// Runs fn in a transaction scoped to one tenant: Nile returns only that
+// tenant's rows and rejects writes for other tenants. Nile accepts the tenant
+// only as the transaction's first statement.
+export function withTenant(tenantId, fn) {
+  if (!UUID.test(tenantId)) {
+    throw Object.assign(new Error('Invalid tenant ID'), { status: 400 });
+  }
+  return db.transaction(async (tx) => {
+    await tx.execute(sql.raw(`SET LOCAL nile.tenant_id = '${tenantId}'`));
+    return fn(tx);
+  });
+}
+```
+
+`app.js` is the Express app, wrapped as a Lambda handler:
+
+```javascript
+import express from 'express';
+import serverless from 'serverless-http';
+import { db, tenants, todos, withTenant } from './db.js';
+
+const app = express();
+app.use(express.json());
+
+app.post('/api/tenants', async (req, res) => {
+  const [tenant] = await db
+    .insert(tenants)
+    .values({ name: req.body.name })
+    .returning();
+  res.status(201).json(tenant);
+});
+
+app.get('/api/tenants', async (req, res) => {
+  res.json(await db.select().from(tenants));
+});
+
+app.post('/api/tenants/:tenantId/todos', async (req, res) => {
+  const { tenantId } = req.params;
+  const { title, complete = false } = req.body;
+  const [todo] = await withTenant(tenantId, (tx) =>
+    tx.insert(todos).values({ tenantId, title, complete }).returning(),
+  );
+  res.status(201).json(todo);
+});
+
+app.get('/api/tenants/:tenantId/todos', async (req, res) => {
+  const rows = await withTenant(req.params.tenantId, (tx) =>
+    tx.select().from(todos),
+  );
+  res.json(rows);
+});
+
+export const handler = serverless(app);
+```
+
+## 6. Deployment
+
+Create `serverless.yml`:
+
+```yaml
+service: nile-lambda
+frameworkVersion: '4'
+
+provider:
+  name: aws
+  runtime: nodejs22.x
+  region: us-west-2
+  environment:
+    DATABASE_URL: ${env:DATABASE_URL}
+
+package:
+  patterns:
+    - '!.env*'
+
+functions:
+  api:
+    handler: app.handler
+    events:
+      - httpApi: '*'
+```
+
+Install the Serverless Framework and deploy. The first time you run it, it asks you to sign in.
+
+```bash
+npm install -g serverless
+serverless deploy
+```
+
+After running deploy, you should see output similar to:
+
+```bash
+✔ Service deployed to stack nile-lambda-dev (93s)
+
+endpoint: ANY - https://z2fmc4ux34.execute-api.us-west-2.amazonaws.com
+functions:
+  api: nile-lambda-dev-api
+```
+
+Now you can use `curl` to explore the APIs, using the endpoint from the output. Here are a few examples:
+
+```bash
+# create a tenant
+curl -X POST 'https://<your-endpoint>/api/tenants' \
+  --header 'Content-Type: application/json' \
+  --data-raw '{"name":"my first customer"}'
+
+# get tenants
+curl 'https://<your-endpoint>/api/tenants'
+
+# create a todo (use a real tenant ID from the response above)
+curl -X POST 'https://<your-endpoint>/api/tenants/<tenant-id>/todos' \
+  --header 'Content-Type: application/json' \
+  --data-raw '{"title": "feed the cat", "complete": false}'
+
+# list todos for the tenant
+curl 'https://<your-endpoint>/api/tenants/<tenant-id>/todos'
+```
+
+## 7. Check the data in Nile
+
+Go back to the Nile query editor and see the data you created from the app.
+
+```sql
+SELECT tenants.name, title, complete
+FROM todos join tenants on tenants.id = todos.tenant_id;
+```
+
+You should see all the todos you created, and the tenants they belong to.
+
+## 8. How does it work?
+
+In this section we'll focus on the serverless aspects. If you want to learn more about how to use Nile with Drizzle,
+check out our [Drizzle getting started guide](https://www.thenile.dev/docs/getting-started/languages/drizzle).
+
+Three things make this app work well on AWS Lambda:
+
+- The Express app is wrapped with a Lambda handler.
+- The database connection is created outside the handler.
+- Each tenant's queries run in a transaction scoped to that tenant.
+
+### 8.1. Wrapping the Express app
+
+`serverless-http` wraps an Express app with a Lambda handler. The last line of `app.js` exports it:
+
+```javascript
+export const handler = serverless(app);
+```
+
+### 8.2. Initializing the database connection
+
+`db.js` creates the connection pool when Lambda loads the module, during the initial "cold start" of the function, rather than inside the handler.
+Lambda reuses the loaded module between invocations for as long as the instance is running, so later requests reuse the same connection.
+Each instance handles one request at a time, so a pool with one connection is enough.
+
+### 8.3. Scoping queries to a tenant
+
+`withTenant` runs a callback in a transaction that starts with `SET LOCAL nile.tenant_id`.
+Nile then returns only that tenant's rows and rejects writes for any other tenant, and the setting ends with the transaction, so the next request on the same connection starts clean.
+
+### 8.4. The `serverless.yml` file
+
+The `serverless.yml` file configures the deployment:
+
+- `provider` sets the runtime, the region and the connection string. The region is important - you want to run your serverless application in the same region as your database. In this case - `us-west-2`.
+- `package.patterns` keeps the `.env` file out of the deployment package. The Serverless Framework reads `.env` on its own and passes `DATABASE_URL` to the function as an environment variable.
+- `functions` connects the API routing to the application handler. All the routes are handled by the Express app, which then routes them to the correct handler.

@@ -1,0 +1,465 @@
+---
+title: 'NextAuth Authentication with Nile'
+sidebarTitle: 'NextAuth'
+icon: 'clock-nine'
+---
+
+[NextAuth](https://authjs.dev) (also called Auth.js) is an open source authentication library for Next.js. It handles sign-in, sessions, and sign-in providers such as email links and GitHub, and it stores users and sessions in your database through an adapter.
+
+This guide uses NextAuth's published Postgres adapter, [`@auth/pg-adapter`](https://authjs.dev/getting-started/adapters/pg), to store NextAuth's data in Nile. It then uses Nile's tenant isolation to keep each tenant's data separate. The guide was tested with `next@16.5.2`, `next-auth@5.0.0-beta.32`, `@auth/pg-adapter@1.11.3`, and `pg@8.23.1`.
+
+## What Nile enforces and what your app checks
+
+- **Nile enforces tenant isolation.** After a connection sets `nile.tenant_id`, queries on tenant-aware tables only return that tenant's rows, and writes to another tenant's rows fail. Shared tables, such as NextAuth's tables, aren't scoped.
+- **Your app checks tenant membership.** Before your app sets `nile.tenant_id` for a signed-in user, it must check that the user belongs to that tenant. Nile doesn't check this for NextAuth users.
+
+Nile can check membership itself when you set `nile.user_id`, but only against its built-in `users.users` and `users.tenant_users` tables, which [Nile Auth](/auth/introduction) uses. NextAuth keeps its users in its own `users` table, with integer IDs that `nile.user_id` and `users.tenant_users` don't accept. So this guide leaves `nile.user_id` unset and keeps memberships in its own table.
+
+## Setup
+
+<Steps>
+<Step title="Create a database">
+
+Sign up for [Nile](https://console.thenile.dev) and create a database. In the left-hand menu, click "Settings", then "Connection". Click the Postgres button, then "Generate Credentials", and copy the connection string.
+
+</Step>
+<Step title="Create the tables">
+
+In the Nile console's query editor, create NextAuth's tables. This is the schema from the [Postgres adapter docs](https://authjs.dev/getting-started/adapters/pg), and Nile accepts it unchanged:
+
+```sql
+CREATE TABLE verification_token
+(
+  identifier TEXT NOT NULL,
+  expires TIMESTAMPTZ NOT NULL,
+  token TEXT NOT NULL,
+
+  PRIMARY KEY (identifier, token)
+);
+
+CREATE TABLE accounts
+(
+  id SERIAL,
+  "userId" INTEGER NOT NULL,
+  type VARCHAR(255) NOT NULL,
+  provider VARCHAR(255) NOT NULL,
+  "providerAccountId" VARCHAR(255) NOT NULL,
+  refresh_token TEXT,
+  access_token TEXT,
+  expires_at BIGINT,
+  id_token TEXT,
+  scope TEXT,
+  session_state TEXT,
+  token_type TEXT,
+
+  PRIMARY KEY (id)
+);
+
+CREATE TABLE sessions
+(
+  id SERIAL,
+  "userId" INTEGER NOT NULL,
+  expires TIMESTAMPTZ NOT NULL,
+  "sessionToken" VARCHAR(255) NOT NULL,
+
+  PRIMARY KEY (id)
+);
+
+CREATE TABLE users
+(
+  id SERIAL,
+  name VARCHAR(255),
+  email VARCHAR(255),
+  "emailVerified" TIMESTAMPTZ,
+  image TEXT,
+
+  PRIMARY KEY (id)
+);
+```
+
+These tables have no `tenant_id` column, so they're shared tables: each user exists once and can belong to many tenants.
+
+<Note>
+  Nile also has a built-in `users.users` table for Nile Auth. NextAuth's `users`
+  table goes in the `public` schema, which comes first in the search path, so
+  NextAuth reads and writes its own table.
+</Note>
+
+Then create the app's tables. Both have a `tenant_id` column, which makes them tenant-aware:
+
+```sql
+CREATE TABLE tenant_members (
+  tenant_id uuid NOT NULL REFERENCES tenants(id),
+  -- No foreign key to users(id): Nile doesn't support foreign keys
+  -- between tenant-aware and shared tables.
+  user_id integer NOT NULL,
+  PRIMARY KEY (tenant_id, user_id)
+);
+
+CREATE TABLE todos (
+  id uuid DEFAULT gen_random_uuid(),
+  tenant_id uuid NOT NULL REFERENCES tenants(id),
+  title text NOT NULL,
+  complete boolean NOT NULL DEFAULT false,
+  PRIMARY KEY (tenant_id, id)
+);
+```
+
+`tenant_members` maps NextAuth user IDs to Nile tenants. `todos` holds each tenant's data.
+
+</Step>
+<Step title="Install the packages">
+
+Start from a Next.js app that uses the App Router, for example one created with `npx create-next-app@latest`. Then install NextAuth, the adapter, and the Postgres driver:
+
+```bash
+npm install next-auth@beta @auth/pg-adapter pg
+npm install -D @types/pg
+```
+
+</Step>
+<Step title="Set the environment">
+
+Add the connection string you copied and a random secret to `.env.local`:
+
+```bash .env.local
+DATABASE_URL=postgres://<user>:<password>@<host>:5432/<database>
+AUTH_SECRET=<random string>
+```
+
+You can generate the secret with `openssl rand -base64 32`.
+
+</Step>
+<Step title="Configure NextAuth">
+
+Create a connection pool in `lib/db.ts`. NextAuth and your own queries share it.
+
+```ts lib/db.ts
+import { Pool } from 'pg';
+
+export const pool = new Pool({ connectionString: process.env.DATABASE_URL });
+```
+
+Create `auth.ts` in the project root:
+
+```ts auth.ts
+import NextAuth from 'next-auth';
+import PostgresAdapter from '@auth/pg-adapter';
+import { pool } from '@/lib/db';
+
+export const { handlers, auth, signIn, signOut } = NextAuth({
+  adapter: PostgresAdapter(pool),
+  providers: [
+    {
+      id: 'email',
+      name: 'Email',
+      type: 'email',
+      async sendVerificationRequest({ identifier, url }) {
+        console.log(`Sign-in link for ${identifier}: ${url}`);
+      },
+    },
+  ],
+  callbacks: {
+    session({ session, user }) {
+      return {
+        expires: session.expires.toISOString(),
+        user: {
+          id: user.id,
+          name: user.name,
+          email: user.email,
+          image: user.image,
+        },
+      };
+    },
+  },
+});
+```
+
+The email provider prints the sign-in link to the server log instead of sending mail, so you can try sign-in without an email service. Before you deploy, replace `sendVerificationRequest` with code that sends the email, or use one of NextAuth's [email providers](https://authjs.dev/getting-started/authentication/email).
+
+The `session` callback adds the user's ID to the session, because the app uses it to check tenant membership. It returns only the fields the app uses. Returning `session` unchanged would also send the session token to the browser.
+
+Add a route handler, which serves NextAuth's endpoints under `/api/auth`, such as `/api/auth/callback/email` and `/api/auth/session`:
+
+```ts app/api/auth/[...nextauth]/route.ts
+import { handlers } from '@/auth';
+
+export const { GET, POST } = handlers;
+```
+
+</Step>
+</Steps>
+
+## Signing in
+
+Replace `app/page.tsx` with a sign-in form:
+
+```tsx app/page.tsx
+import { auth, signIn, signOut } from '@/auth';
+
+export default async function Home() {
+  const session = await auth();
+
+  if (!session?.user) {
+    return (
+      <main>
+        <form
+          action={async (formData) => {
+            'use server';
+            await signIn('email', formData);
+          }}
+        >
+          <input
+            type="email"
+            name="email"
+            placeholder="you@example.com"
+            required
+          />
+          <input type="hidden" name="redirectTo" value="/tenants" />
+          <button type="submit">Sign in with email</button>
+        </form>
+      </main>
+    );
+  }
+
+  return (
+    <form
+      action={async () => {
+        'use server';
+        await signOut();
+      }}
+    >
+      <p>Signed in as {session.user.email}</p>
+      <button type="submit">Sign out</button>
+    </form>
+  );
+}
+```
+
+Run the app with `npm run dev`, open [http://localhost:3000](http://localhost:3000), and enter an email address. The terminal running the dev server prints the sign-in link:
+
+```
+Sign-in link for you@example.com: http://localhost:3000/api/auth/callback/email?callbackUrl=...&token=...&email=...
+```
+
+Open the link to finish signing in. NextAuth sends you to `/tenants`, which you create in the next section. You can see the new user and session in Nile:
+
+```sql
+SELECT id, email, "emailVerified" FROM users;
+SELECT "userId", expires FROM sessions;
+```
+
+## Scoping queries to a tenant
+
+### Create tenants
+
+Create `app/tenants/page.tsx`. It lists the tenants that the signed-in user belongs to, and it creates new tenants with the user as their first member:
+
+```tsx app/tenants/page.tsx
+import Link from 'next/link';
+import { redirect } from 'next/navigation';
+import { revalidatePath } from 'next/cache';
+import { auth } from '@/auth';
+import { pool } from '@/lib/db';
+
+export default async function Tenants() {
+  const session = await auth();
+  if (!session?.user?.id) redirect('/');
+
+  const { rows: tenants } = await pool.query(
+    `SELECT tenants.id, tenants.name
+     FROM tenants
+     JOIN tenant_members ON tenant_members.tenant_id = tenants.id
+     WHERE tenant_members.user_id = $1`,
+    [session.user.id],
+  );
+
+  async function createTenant(formData: FormData) {
+    'use server';
+    const session = await auth();
+    if (!session?.user?.id) redirect('/');
+    const client = await pool.connect();
+    try {
+      await client.query('BEGIN');
+      const { rows } = await client.query(
+        'INSERT INTO tenants (name) VALUES ($1) RETURNING id',
+        [formData.get('name')],
+      );
+      await client.query(
+        'INSERT INTO tenant_members (tenant_id, user_id) VALUES ($1, $2)',
+        [rows[0].id, session.user.id],
+      );
+      await client.query('COMMIT');
+    } catch (error) {
+      await client.query('ROLLBACK');
+      throw error;
+    } finally {
+      client.release();
+    }
+    revalidatePath('/tenants');
+  }
+
+  return (
+    <main>
+      <ul>
+        {tenants.map((tenant) => (
+          <li key={tenant.id}>
+            <Link href={`/tenants/${tenant.id}`}>{tenant.name}</Link>
+          </li>
+        ))}
+      </ul>
+      <form action={createTenant}>
+        <input name="name" placeholder="Tenant name" required />
+        <button type="submit">Create tenant</button>
+      </form>
+    </main>
+  );
+}
+```
+
+The list query doesn't set a tenant, so it reads memberships across all tenants. The new tenant and its first membership are written in one transaction, so a tenant is never left without a member.
+
+### Run queries as a tenant
+
+Create `lib/tenant.ts` with a helper that sets the tenant and checks membership before it runs your queries:
+
+```ts lib/tenant.ts
+import type { PoolClient } from 'pg';
+import { pool } from '@/lib/db';
+
+export async function withTenant<T>(
+  tenantId: string,
+  userId: string,
+  fn: (client: PoolClient) => Promise<T>,
+): Promise<T> {
+  const client = await pool.connect();
+  try {
+    await client.query('BEGIN');
+    // Nile only allows setting the tenant before a transaction's first query.
+    await client.query(
+      `SET LOCAL nile.tenant_id = ${client.escapeLiteral(tenantId)}`,
+    );
+    // Nile doesn't know NextAuth users, so the app checks membership itself.
+    const { rowCount } = await client.query(
+      'SELECT 1 FROM tenant_members WHERE tenant_id = $1 AND user_id = $2',
+      [tenantId, userId],
+    );
+    if (!rowCount) throw new Error('Not a member of this tenant');
+    const result = await fn(client);
+    await client.query('COMMIT');
+    return result;
+  } catch (error) {
+    await client.query('ROLLBACK');
+    throw error;
+  } finally {
+    client.release();
+  }
+}
+```
+
+`withTenant` uses `SET LOCAL`, so the tenant setting can't leak to the next request that gets the same pooled connection. The tenant ID usually comes from the URL, so the helper quotes it with `escapeLiteral`. If the user isn't a member of the tenant, the helper throws before your queries run.
+
+Use it in `app/tenants/[tenantId]/page.tsx`:
+
+```tsx app/tenants/[tenantId]/page.tsx
+import { redirect } from 'next/navigation';
+import { revalidatePath } from 'next/cache';
+import { auth } from '@/auth';
+import { withTenant } from '@/lib/tenant';
+
+export default async function TenantTodos({
+  params,
+}: {
+  params: Promise<{ tenantId: string }>;
+}) {
+  const { tenantId } = await params;
+  const session = await auth();
+  if (!session?.user?.id) redirect('/');
+
+  const todos = await withTenant(tenantId, session.user.id, async (client) => {
+    const { rows } = await client.query(
+      'SELECT id, title FROM todos ORDER BY title',
+    );
+    return rows;
+  });
+
+  async function addTodo(formData: FormData) {
+    'use server';
+    const session = await auth();
+    if (!session?.user?.id) redirect('/');
+    await withTenant(tenantId, session.user.id, (client) =>
+      client.query('INSERT INTO todos (tenant_id, title) VALUES ($1, $2)', [
+        tenantId,
+        formData.get('title'),
+      ]),
+    );
+    revalidatePath(`/tenants/${tenantId}`);
+  }
+
+  return (
+    <main>
+      <ul>
+        {todos.map((todo) => (
+          <li key={todo.id}>{todo.title}</li>
+        ))}
+      </ul>
+      <form action={addTodo}>
+        <input name="title" placeholder="New todo" required />
+        <button type="submit">Add</button>
+      </form>
+    </main>
+  );
+}
+```
+
+The `SELECT` on `todos` has no `WHERE tenant_id` clause, but Nile returns only the current tenant's todos. The server action checks the session and membership again, because anyone can call a server action directly.
+
+To sum up:
+
+- **Nile** scopes every query inside `withTenant` to the tenant: tenant-aware tables, and the `tenants` table, only show that tenant's rows, and writes to another tenant fail.
+- **Your app** decides which tenants a user can open. `withTenant` rejects users who aren't in `tenant_members` for the tenant, so run every tenant query through it.
+
+## Adding providers
+
+NextAuth supports many [sign-in providers](https://authjs.dev/getting-started/authentication/oauth). To add GitHub:
+
+1. Create a [GitHub OAuth app](https://github.com/settings/developers) with the callback URL `http://localhost:3000/api/auth/callback/github`.
+2. Add its credentials to `.env.local`. NextAuth reads them automatically:
+
+   ```bash .env.local
+   AUTH_GITHUB_ID=<client id>
+   AUTH_GITHUB_SECRET=<client secret>
+   ```
+
+3. In `auth.ts`, import the provider and add it to `providers`:
+
+   ```ts auth.ts
+   import GitHub from 'next-auth/providers/github';
+
+   export const { handlers, auth, signIn, signOut } = NextAuth({
+     adapter: PostgresAdapter(pool),
+     providers: [
+       GitHub,
+       {
+         id: 'email',
+         // ...
+       },
+     ],
+     // ...
+   });
+   ```
+
+4. In `app/page.tsx`, add a GitHub form inside `<main>`, after the email form. It needs its own form because the email field is required:
+
+   ```tsx app/page.tsx
+   <form
+     action={async () => {
+       'use server';
+       await signIn('github', { redirectTo: '/tenants' });
+     }}
+   >
+     <button type="submit">Sign in with GitHub</button>
+   </form>
+   ```
+
+NextAuth stores the linked GitHub account in the `accounts` table. Tenant membership and scoping work the same way, because they use the NextAuth user ID.
