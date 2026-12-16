@@ -54,16 +54,6 @@
                   "getting-started/usecases/tripactions"
                 ]
               },
-              {
-                "group": "Examples",
-                "icon": "lightbulb",
-                "pages": [
-                  "getting-started/examples/chat_with_pdf",
-                  "getting-started/examples/code_assistant",
-                  "getting-started/examples/sales_insight",
-                  "getting-started/examples/task_genius"
-                ]
-              },
               "getting-started/postgres_docker",
               {
                 "group": "Schema Migrations",
@@ -402,10 +392,6 @@
               "integrations/modal",
               "integrations/netlify",
               "integrations/vercel",
-              "integrations/lambda",
-              "integrations/nextauth",
-              "integrations/stripe",
-              "integrations/cloudflare",
               "integrations/betterauth",
               "integrations/pipedream"
             ]
@@ -433,10 +419,6 @@
       {
         "tab": "Pricing",
         "href": "https://www.thenile.dev/pricing"
-      },
-      {
-        "tab": "Templates",
-        "href": "https://www.thenile.dev/templates"
       },
       {
         "tab": "Discord",
@@ -490,10 +472,6 @@
           {
             "label": "Pricing",
             "href": "https://www.thenile.dev/pricing"
-          },
-          {
-            "label": "Templates",
-            "href": "https://www.thenile.dev/templates"
           },
           {
             "label": "Community",
@@ -553,7 +531,7 @@
     },
     {
       "source": "/getting-started/examples",
-      "destination": "/getting-started/examples/chat_with_pdf"
+      "destination": "/ai-embeddings/introduction"
     },
     {
       "source": "/getting-started/schema_migrations",
@@ -589,19 +567,51 @@
     },
     {
       "source": "/platform/integrations/lambda",
-      "destination": "/integrations/lambda"
+      "destination": "/getting-started/getting-started"
     },
     {
       "source": "/platform/integrations/nextauth",
-      "destination": "/integrations/nextauth"
+      "destination": "/getting-started/getting-started"
     },
     {
       "source": "/platform/integrations/stripe",
-      "destination": "/integrations/stripe"
+      "destination": "/getting-started/getting-started"
     },
     {
       "source": "/reference/api-reference/index",
       "destination": "/api-reference/databases/lists-credentials-for-a-database"
+    },
+    {
+      "source": "/getting-started/examples/chat_with_pdf",
+      "destination": "/ai-embeddings/introduction"
+    },
+    {
+      "source": "/getting-started/examples/code_assistant",
+      "destination": "/ai-embeddings/introduction"
+    },
+    {
+      "source": "/getting-started/examples/sales_insight",
+      "destination": "/ai-embeddings/introduction"
+    },
+    {
+      "source": "/getting-started/examples/task_genius",
+      "destination": "/ai-embeddings/introduction"
+    },
+    {
+      "source": "/integrations/lambda",
+      "destination": "/getting-started/getting-started"
+    },
+    {
+      "source": "/integrations/nextauth",
+      "destination": "/getting-started/getting-started"
+    },
+    {
+      "source": "/integrations/stripe",
+      "destination": "/getting-started/getting-started"
+    },
+    {
+      "source": "/integrations/cloudflare",
+      "destination": "/getting-started/getting-started"
     }
   ]
 }

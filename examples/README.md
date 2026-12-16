@@ -8,8 +8,7 @@ Each example has its own README that briefly shows how to run it, and links to a
 
 ## Available Examples
 
-- **`quickstart`**: These examples demonstrate Nile's built-in tables, tenant-aware tables and virtual tenant databases. You can find examples in [NextJS](./quickstart/nextjs/README.md), [Node](./quickstart/node_react/README.md), [Python](./quickstart/python/README.md) and many more.
-- **`ai`**: These examples show how to use Nile to build AI applications. You can find examples for [code assistant](./ai/code_assistant/README.md), [sales insight](./ai/sales_insight/README.md) and [knowledge ai](./ai/ai_pdf/README.md)
+- **`quickstart`**: These examples demonstrate Nile's built-in tables, tenant-aware tables and virtual tenant databases. You can find examples in [NextJS](./quickstart/nextjs/README.md), [Node](./quickstart/node_react/README.md), [Drizzle](./quickstart/drizzle/README.md), [Prisma](./quickstart/prisma/README.md) and [Python](./quickstart/python/README.md).
 
 ## Interested in Contributing to the examples?
 

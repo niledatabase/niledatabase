@@ -39,16 +39,12 @@ To get started, it helps to be familiar with how this repository is laid out. He
 /
 |-- www
    |-- app/docs
-   |-- app/templates
 |-- examples
     |-- quickstart
         |-- <language>
-    |-- user_management
-        |-- <feature>
-           |-- <language>
 ```
 
-As we can see, we have separate directories for our [website](./www/DEVELOPERS.md), [documentation](./www/app/docs//README.md), [templates](./www/app/templates/README.md) and [examples](./examples/README.md). Each is a bit different, so they each have a separate developer guide with more details on how to make changes and validate them locally.
+As we can see, we have separate directories for our [website](./www/DEVELOPERS.md), [documentation](./www/app/docs//README.md) and [examples](./examples/README.md). Each is a bit different, so they each have a separate developer guide with more details on how to make changes and validate them locally.
 
 ### Using pnpm for Dependency Management
 

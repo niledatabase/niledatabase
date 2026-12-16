@@ -2,7 +2,6 @@
 
 This example shows how to use Nile with Prisma for an AI-native multi-tenant todo list application.
 
-- [Live demo](https://todo-prisma-ten.vercel.app)
 - [Video guide](https://youtu.be/qsQSQoMpluk?feature=shared)
 - [Step by step guide](https://www.thenile.dev/docs/getting-started/languages/prisma)
 
