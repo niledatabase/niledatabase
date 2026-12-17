@@ -16,9 +16,9 @@ export function Links({ className: cn }: { className?: string }) {
       <Link className={className} href="/pricing">
         Pricing
       </Link>
-      <Link className={className} href="/templates">
-        Templates
-      </Link>
+      <a className={className} href="/docs/getting-started/getting-started">
+        Quickstarts
+      </a>
       <Link className={className} href="/blog">
         Blog
       </Link>

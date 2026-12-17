@@ -35,8 +35,6 @@ Turborepo is used to manage and run this monorepo.
 
 - See [docs](./app/docs/README.md) for more details about adding/revising documentation
 
-- See [templates](./app/templates/README.md) for more details about adding/revising templates
-
 ## Discuss with the Community
 
 If you are stuck, need help, or wondering if a certain contribution will be welcome, please ask! Either in [our Discord](https://discord.com/invite/8UuBB84tTy) or [Github discussions](https://github.com/orgs/niledatabase/discussions)

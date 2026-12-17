@@ -21,11 +21,6 @@ export async function GET() {
       priority: 0.2,
     },
     {
-      url: 'https://www.thenile.dev/templates',
-      changefreq: 'monthly',
-      priority: 0.5,
-    },
-    {
       url: 'https://www.thenile.dev/auth',
       changefreq: 'monthly',
       priority: 0.5,

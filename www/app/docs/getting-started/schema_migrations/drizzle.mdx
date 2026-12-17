@@ -8,16 +8,15 @@ This guide will show you how to use Drizzle Kit CLI to manage your schema migrat
 favorite Typescript framework.
 
 <Steps>
-<Step title="Start from example project">
-Clone our example project and install dependencies:
+<Step title="Install dependencies">
+In your project, install the packages this guide uses:
 
 ```bash
-git clone https://github.com/niledatabase/niledatabase.git
-cd examples/migrations/drizzle
-npm i
+npm install drizzle-orm dotenv pg
+npm install -D drizzle-kit tsx
 ```
 
-This will install `drizzle-kit`, `drizzle-orm`, `dotenv`, and `pg-node` - all of which are needed for this guide. `pg-node` can be replaced with another postgres client like `postgres.js`.
+`pg` can be replaced with another postgres client like `postgres.js`.
 
 To run this example, you'll need a .env file with a DATABASE_URL environment variable set to a postgres database.
 You can copy the connection string from your Nile database home page.
@@ -25,7 +24,7 @@ You can copy the connection string from your Nile database home page.
 </Step>
 
 <Step title="Configure Drizzle">
-Drizzle kit is configured via a `drizzle.config.ts` file, which you can find in the root of the example project.
+Drizzle kit is configured via a `drizzle.config.ts` file in the root of your project.
 
 Here's an example `drizzle.config.ts` file. You'll need to set:
 
