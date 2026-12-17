@@ -2,14 +2,10 @@ import { glob } from 'glob';
 import { MetadataRoute } from 'next';
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const files = await glob(
-    [
-      'app/blog/**/*.mdx',
-      'app/careers/**/*.mdx',
-      // do something about templates
-    ],
-    { stat: true, withFileTypes: true },
-  );
+  const files = await glob(['app/blog/**/*.mdx', 'app/careers/**/*.mdx'], {
+    stat: true,
+    withFileTypes: true,
+  });
 
   const pages = [];
   for (const file of files) {
@@ -94,12 +90,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       lastModified: new Date(),
       changeFrequency: 'weekly',
       priority: 0.8,
-    },
-    {
-      url: 'https://www.thenile.dev/templates',
-      lastModified: new Date(),
-      changeFrequency: 'monthly',
-      priority: 0.5,
     },
   ];
 }

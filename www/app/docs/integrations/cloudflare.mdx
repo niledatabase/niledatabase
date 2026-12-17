@@ -35,51 +35,181 @@ Build AI-driven, multi-tenant applications with Nile and deploy them globally wi
   <Step title="Create a Database">
     1. Sign up and log in to [Nile Console](https://console.thenile.dev)
     2. Create a new database
-    3. Create your required tables using the SQL editor
-    4. Get your connection string with credentials from the "Connect" tab
-  </Step>
+    3. In the SQL editor, create a tenant-aware table for todos:
 
-  <Step title="Clone the Example App">
-    Clone our example repository and navigate to the Cloudflare integration:
-
-    ```bash
-    git clone https://github.com/niledatabase/niledatabase
-    cd niledatabase/examples/integrations/cloudflare/
+    ```sql
+    CREATE TABLE todos (
+      id uuid DEFAULT gen_random_uuid(),
+      tenant_id uuid,
+      title varchar(256),
+      complete boolean DEFAULT false,
+      PRIMARY KEY (tenant_id, id)
+    );
     ```
 
-    This example includes:
-    - [Hono](https://hono.dev/): A lightweight web framework
-    - [Drizzle](https://orm.drizzle.team/): A TypeScript ORM
-    - Built-in multi-tenant todo list functionality
+    4. Get your connection string with credentials from the "Connect" tab
+
+  </Step>
+
+  <Step title="Create a Workers Project">
+    Create a project with [Hono](https://hono.dev/), a lightweight web framework, [Drizzle](https://orm.drizzle.team/), a TypeScript ORM, and the `postgres` driver:
+
+    ```bash
+    mkdir nile-worker && cd nile-worker
+    npm init -y
+    npm install hono drizzle-orm postgres
+    npm install -D wrangler
+    ```
 
   </Step>
 
   <Step title="Configure Hyperdrive">
-    Create a Hyperdrive configuration using your Nile connection string:
+    Log in to Cloudflare and create a Hyperdrive configuration using your Nile connection string:
 
     ```bash
-    npx wrangler hyperdrive create your_config_name \
-      --connection-string="postgres://..."
+    npx wrangler login
+    npx wrangler hyperdrive create nile-hyperdrive \
+      --connection-string="postgres://..." \
+      --caching-disabled
     ```
 
-    Update your `wrangler.toml` with the Hyperdrive ID returned from the command above:
+    Keep Hyperdrive's query cache off. Nile scopes queries to a tenant with a setting that isn't part of the query text, so a cached result could reach the wrong tenant.
 
-    ```toml
-    [hyperdrive]
-    id = "your_hyperdrive_id"
+    Create `wrangler.jsonc` with the Hyperdrive ID returned from the command above. The `postgres` driver needs the `nodejs_compat` flag:
+
+    ```jsonc
+    {
+      "name": "nile-worker",
+      "main": "src/index.ts",
+      "compatibility_date": "2026-12-01",
+      "compatibility_flags": ["nodejs_compat"],
+      "hyperdrive": [
+        {
+          "binding": "HYPERDRIVE",
+          "id": "your_hyperdrive_id"
+        }
+      ]
+    }
+    ```
+
+  </Step>
+
+  <Step title="Write the Worker">
+    Create `src/index.ts` with routes to create a tenant, add a todo for a tenant, and list a tenant's todos.
+    Each tenant route runs in a transaction that starts with `SET LOCAL nile.tenant_id`, so Nile only returns that tenant's rows and rejects writes for other tenants.
+
+    ```typescript
+    import { Hono } from 'hono';
+    import { HTTPException } from 'hono/http-exception';
+    import postgres from 'postgres';
+    import { sql } from 'drizzle-orm';
+    import { drizzle, type PostgresJsDatabase } from 'drizzle-orm/postgres-js';
+    import {
+      boolean,
+      pgTable,
+      primaryKey,
+      text,
+      uuid,
+      varchar,
+      type PgTransaction,
+    } from 'drizzle-orm/pg-core';
+
+    // Nile's built-in tenants table
+    const tenants = pgTable('tenants', {
+      id: uuid('id').primaryKey().defaultRandom(),
+      name: text('name'),
+    });
+
+    const todos = pgTable(
+      'todos',
+      {
+        id: uuid('id').defaultRandom(),
+        tenantId: uuid('tenant_id').notNull(),
+        title: varchar('title', { length: 256 }),
+        complete: boolean('complete').default(false),
+      },
+      (t) => [primaryKey({ columns: [t.tenantId, t.id] })],
+    );
+
+    type Env = { HYPERDRIVE: { connectionString: string } };
+    const app = new Hono<{ Bindings: Env; Variables: { db: PostgresJsDatabase } }>();
+
+    app.use('/api/*', async (c, next) => {
+      const client = postgres(c.env.HYPERDRIVE.connectionString, {
+        max: 5,
+        fetch_types: false,
+      });
+      c.set('db', drizzle(client));
+      await next();
+      c.executionCtx.waitUntil(client.end());
+    });
+
+    const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+    // Scopes the rest of the transaction to one tenant: Nile returns only that
+    // tenant's rows and rejects writes for other tenants. Nile accepts the tenant
+    // only as the transaction's first statement.
+    async function setTenant(tx: PgTransaction<any, any, any>, tenantId: string) {
+      if (!UUID.test(tenantId)) {
+        throw new HTTPException(400, { message: 'Invalid tenant ID' });
+      }
+      await tx.execute(sql.raw(`SET LOCAL nile.tenant_id = '${tenantId}'`));
+    }
+
+    app.post('/api/tenants', async (c) => {
+      const { name } = await c.req.json<{ name: string }>();
+      const [tenant] = await c.var.db.insert(tenants).values({ name }).returning();
+      return c.json(tenant, 201);
+    });
+
+    app.get('/api/tenants/:tenantId/todos', async (c) => {
+      const tenantId = c.req.param('tenantId');
+      const rows = await c.var.db.transaction(async (tx) => {
+        await setTenant(tx, tenantId);
+        return tx.select().from(todos);
+      });
+      return c.json(rows);
+    });
+
+    app.post('/api/tenants/:tenantId/todos', async (c) => {
+      const tenantId = c.req.param('tenantId');
+      const { title } = await c.req.json<{ title: string }>();
+      const [todo] = await c.var.db.transaction(async (tx) => {
+        await setTenant(tx, tenantId);
+        return tx.insert(todos).values({ tenantId, title }).returning();
+      });
+      return c.json(todo, 201);
+    });
+
+    export default app;
+    ```
+
+  </Step>
+
+  <Step title="Run Locally">
+    During local development, wrangler connects to your database directly instead of through Hyperdrive. Give it your Nile connection string:
+
+    ```bash
+    CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE="postgres://..." npx wrangler dev
+    ```
+
+    Create a tenant, then add and list its todos, using the tenant ID from the first response:
+
+    ```bash
+    curl -X POST localhost:8787/api/tenants \
+      -H 'content-type: application/json' -d '{"name":"customer1"}'
+    curl -X POST localhost:8787/api/tenants/<tenant-id>/todos \
+      -H 'content-type: application/json' -d '{"title":"my first todo"}'
+    curl localhost:8787/api/tenants/<tenant-id>/todos
     ```
 
   </Step>
 
   <Step title="Deploy">
-    Test your application locally:
-    ```bash
-    npm run dev
-    ```
-
     Deploy to Cloudflare Workers:
+
     ```bash
-    npm run deploy
+    npx wrangler deploy
     ```
 
     Your globally accelerated multi-tenant application is now live! 🚀
@@ -88,37 +218,8 @@ Build AI-driven, multi-tenant applications with Nile and deploy them globally wi
 
   <Step title="What's Next?">
     Now that you have your application running, you can:
-    - Explore the [complete example](https://github.com/niledatabase/niledatabase/tree/main/examples/integrations/cloudflare) on GitHub
     - Learn more about [Nile's multi-tenant features](/tenant-virtualization/tenant-isolation)
     - Check out [Cloudflare Workers documentation](https://developers.cloudflare.com/workers/)
     - Join our [Discord community](https://discord.gg/8UuBB84tTy) for support
   </Step>
 </Steps>
-
-## Example Implementation
-
-Here's a simple example of how to use Nile with Cloudflare Workers:
-
-```typescript
-import { Hono } from 'hono';
-import { drizzle } from 'drizzle-orm/neon-serverless';
-import { todos } from './schema';
-
-const app = new Hono();
-
-app.post('/api/todos', async (c) => {
-  const { title } = await c.req.json();
-  const tenant_id = c.req.header('x-tenant-id');
-
-  const db = drizzle(c.env.HYPERDRIVE);
-
-  const [todo] = await db
-    .insert(todos)
-    .values({ title, tenant_id })
-    .returning();
-
-  return c.json(todo);
-});
-
-export default app;
-```

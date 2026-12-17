@@ -59,6 +59,15 @@ const nextConfig = {
 
     return config;
   },
+
+  // The templates gallery was removed; send its old links to the quickstarts
+  redirects: async () => [
+    {
+      source: '/templates/:path*',
+      destination: '/docs/getting-started/getting-started',
+      permanent: true,
+    },
+  ],
 };
 if (process.env.DISABLE_REWRITES !== true) {
   nextConfig.rewrites = rewrites;

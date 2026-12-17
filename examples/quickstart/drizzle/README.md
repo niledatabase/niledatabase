@@ -3,7 +3,6 @@
 This example shows how to use Nile with Drizzle ORM for an AI-native multi-tenant todo list application.
 
 - [Video guide](https://youtu.be/Qx0_99qebjo?feature=shared)
-- [Live demo](https://nile-drizzle-quickstart.vercel.app)
 - [Step by step guide](https://thenile.dev/docs/getting-started/languages/drizzle)
 
 ## Getting Started

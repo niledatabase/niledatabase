@@ -49,8 +49,8 @@ In this example, we'll chat with sales transcript of two different companies. Do
 
 ```bash
 mkdir -p data/
-wget "https://raw.githubusercontent.com/niledatabase/niledatabase/main/examples/ai/sales_insight/data/transcripts/nexiv-solutions__0_transcript.txt" -O "data/nexiv-solutions__0_transcript.txt"
-wget "https://raw.githubusercontent.com/niledatabase/niledatabase/main/examples/ai/sales_insight/data/transcripts/modamart__0_transcript.txt" -O "data/modamart__0_transcript.txt"
+wget "https://raw.githubusercontent.com/niledatabase/niledatabase/main/examples/integrations/code_snippets/data/nexiv-solutions__0_transcript.txt" -O "data/nexiv-solutions__0_transcript.txt"
+wget "https://raw.githubusercontent.com/niledatabase/niledatabase/main/examples/integrations/code_snippets/data/modamart__0_transcript.txt" -O "data/modamart__0_transcript.txt"
 ```
 
 ### Setting up the OpenAI API key
@@ -183,138 +183,7 @@ The
 and [iPython/Jupyter Notebook](https://github.com/niledatabase/niledatabase/blob/main/examples/integrations/code_snippets/nile_llamaindex_quickstart.ipynb) include all the code for this quickstart,
 as well as few additional examples - for example, how to use metadata filters to farther restrict the search results, or how to delete documents from the vector store.
 
-## Full application
-
-Ready to build something amazing? Check out our [TaskGenius example](https://github.com/niledatabase/niledatabase/tree/main/examples/ai/local_llama_task_genius).
-
-The README includes step by step instructions on how to run the application locally.
-
-Lets go over a few of the code highlights:
-
-### Use of LlamaIndex with FastAPI
-
-The example is a full-stack application with a FastAPI back-end and a React front-end.
-
-When we initialize FastAPI, we create an instance of our `AIUtils` class, which is responsible for interfacing with the Nile vector store and the OpenAI API.
-
-```python
-@asynccontextmanager
-async def lifespan(app: FastAPI):
-    # Initialize AIUtils - it is a singleton, so we are just saving on initialization time
-    AIUtils()
-    yield
-    # Cleanup
-    ai_utils = None
-
-app = FastAPI(lifespan=lifespan)
-```
-
-Then, in the handler for the `POST /api/todos` endpoint, we use the `AIUtils` instance to generate a time estimate for the todo item, and to store the embedding in the Nile vector store.
-
-```python
-@app.post("/api/todos")
-async def create_todo(todo: Todo, request: Request, session = Depends(get_tenant_session)):
-    ai_utils = AIUtils() # get an instance of AIUtils
-    todo.tenant_id = get_tenant_id();
-    todo.id = str(uuid4())
-    estimate = ai_utils.ai_estimate(todo.title, todo.tenant_id)
-    todo.estimate = estimate
-    ai_utils.store_embedding(todo)
-    session.add(todo)
-    session.commit()
-    return todo
-```
-
-### Using LlamaIndex with Ollama
-
-If you look at the `AIUtils` class, you'll see that it is very similar to the simple quickstart example earlier. Except we use Ollama instead of OpenAI.
-
-We initialize the vector store and the index in the `__init__` method:
-
-```python
-# Initialize settings and vector store once
-Settings.embed_model = OllamaEmbedding(model_name="nomic-embed-text")
-Settings.llm = Ollama(model="llama3.2", request_timeout=360.0)
-
-self.vector_store = NileVectorStore(
-    service_url=os.getenv("DATABASE_URL"),
-    table_name="todos_embedding",
-    tenant_aware=True,
-    num_dimensions=768
-)
-self.index = VectorStoreIndex.from_vector_store(self.vector_store)
-```
-
-Then to store the embedding in the Nile vector store, we do exactly what we did in the quickstart example - enrich the todo item with the tenant ID and insert it into the index:
-
-```python
-document = Document(
-    text=f"{todo.title} is estimated to take {todo.estimate} to complete",
-    id_=str(todo.id),
-    metadata={"tenant_id": str(todo.tenant_id)}
-)
-```
-
-To get an estimate, we create a query engine for the tenant and use it to query the index, just like we did in the quickstart example:
-
-```python
-query_engine = self.index.as_query_engine(vector_store_kwargs={
-    "tenant_id": str(tenant_id),
-})
-
-response = query_engine.query(
-    f'you are an amazing project manager. I need to {text}. How long do you think this will take? '
-    f'respond with just the estimate, no yapping.'
-)
-```
-
-### Using FastAPI with Nile for tenant isolation
-
-If you look at the `POST /api/todos` handler, you'll see that we get all the todos for a tenant without needing to do any filtering.
-This is because the `get_tenant_session` function returns a session for the tenant database:
-
-```python
-@app.get("/api/todos")
-async def get_todos(session = Depends(get_tenant_session)):
-    results = session.exec(select(Todo.id, Todo.tenant_id,Todo.title, Todo.estimate, Todo.complete)).all()
-    return results
-```
-
-`get_tenant_session` is implemented in `db.py` and it is a wrapper around the `get_session` function that sets the `nile.tenant_id` and `nile.use_id` context.
-
-```python
-def get_tenant_session():
-    session = Session(bind=engine)
-    try:
-        tenant_id = get_tenant_id()
-        user_id = get_user_id()
-        session.execute(text(f"SET LOCAL nile.tenant_id='{tenant_id}';"))
-        # This will raise an error if user_id doesn't exist or doesn't have access to the tenant DB.
-        session.execute(text(f"SET LOCAL nile.user_id='{user_id}';"))
-        yield session
-```
-
-The tenant_id and user_id are set in the context by our custom FastAPI middleware. It extracts the tenant ID from the request headers and user token from the cookies.
-
-You can see it in `tenant_middleware.py`.
-
-```python
-class TenantAwareMiddleware:
-    def __init__(self, app):
-        self.app = app
-
-    async def __call__(self, scope, receive, send):
-        headers = Headers(scope=scope)
-        maybe_tenant_id = headers.get("X-Tenant-Id")
-        maybe_set_context(maybe_tenant_id, tenant_id)
-        request = Request(scope)
-        token = request.cookies.get("access_token")
-        maybe_user_id = get_user_id_from_valid_token(token)
-        maybe_set_context(maybe_user_id, user_id)
-        await self.app(scope, receive, send)
-```
-
 ### Summary
 
 This example shows how to use LlamaIndex with Nile to build a RAG application. It demonstrates how to store and query documents in a tenant-aware vector store, and how to use
-metadata filters to further restrict the search results. It also shows how to use FastAPI with Nile to build a full-stack application with tenant isolation.
+metadata filters to further restrict the search results.

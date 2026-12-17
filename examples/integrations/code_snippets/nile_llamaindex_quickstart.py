@@ -1,7 +1,7 @@
 # Example usage of the NileVectorStore
 # We'll use some example data to test the store, you can get it here:
-# wget --user-agent "Mozilla" "https://raw.githubusercontent.com/niledatabase/niledatabase/main/examples/ai/sales_insight/data/transcripts/nexiv-solutions__0_transcript.txt" -O "nexiv-solutions__0_transcript.txt"
-# wget --user-agent "Mozilla" "https://raw.githubusercontent.com/niledatabase/niledatabase/main/examples/ai/sales_insight/data/transcripts/modamart__0_transcript.txt" -O "modamart__0_transcript.txt"
+# wget --user-agent "Mozilla" "https://raw.githubusercontent.com/niledatabase/niledatabase/main/examples/integrations/code_snippets/data/nexiv-solutions__0_transcript.txt" -O "nexiv-solutions__0_transcript.txt"
+# wget --user-agent "Mozilla" "https://raw.githubusercontent.com/niledatabase/niledatabase/main/examples/integrations/code_snippets/data/modamart__0_transcript.txt" -O "modamart__0_transcript.txt"
 # These are two call transcripts from sales calls that belong to two different companies
 # You will also need to set OPENAI_API_KEY environment variable prior to running this example
 

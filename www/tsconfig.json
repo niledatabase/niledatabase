@@ -22,8 +22,6 @@
     "**/*.ts",
     "**/*.tsx",
     ".next/types/**/*.ts",
-    "app/templates/_build/templates.mjs",
-    "app/templates/_build/cleanTemplateReadme.mjs",
     "scripts/generateSearch.mjs",
     "app/docs/_build/globIgnore.mjs",
     "app/careers/processFile.mjs",
