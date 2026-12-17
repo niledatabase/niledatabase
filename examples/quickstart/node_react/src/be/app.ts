@@ -45,7 +45,8 @@ app.post('/api/tenants/:tenantId/todos', async (req, res) => {
     });
   }
 
-  const similarTasks = await findSimilarTasks(nile, title).catch((e) => {
+  const tenantNile = await nile.withContext({ tenantId: req.params.tenantId });
+  const similarTasks = await findSimilarTasks(tenantNile, title).catch((e) => {
     console.error(e);
     return [{ title, estimate: 'unknown' }];
   });
@@ -87,7 +88,10 @@ app.post('/api/tenants/:tenantId/todos', async (req, res) => {
 app.put('/api/tenants/:tenantId/todos', async (req, res) => {
   try {
     const { id, complete } = req.body;
-    await nile.db.query(
+    const tenantNile = await nile.withContext({
+      tenantId: req.params.tenantId,
+    });
+    await tenantNile.query(
       `UPDATE todos 
        SET complete = $1
        WHERE id = $2`,
@@ -106,7 +110,10 @@ app.put('/api/tenants/:tenantId/todos', async (req, res) => {
 app.get('/api/tenants/:tenantId/todos', async (req, res) => {
   try {
     // No need for a "where" clause here because we are setting the tenant ID in the context
-    const todos = await nile.db.query(
+    const tenantNile = await nile.withContext({
+      tenantId: req.params.tenantId,
+    });
+    const todos = await tenantNile.query(
       `SELECT * FROM todos 
        ORDER BY title`,
     );
