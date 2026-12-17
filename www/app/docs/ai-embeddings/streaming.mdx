@@ -198,7 +198,7 @@ const Chatbox: React.FC<ChatboxProps> = () => {
 If you are used to writing web applications, you are probably used to sending structured responses like JSON.
 JSON allows you to package multiple pieces of information in a single response, and easily handle all the information in the client.
 
-Therefore, it is important to note that JSON and streaming responses don't mix well. The problem is that JSON structure is unparsable until the client recieves the very last `}` of the response.
+Therefore, it is important to note that JSON and streaming responses don't mix well. The problem is that JSON structure is unparsable until the client receives the very last `}` of the response.
 Which means that the client will not be able to parse the response until the very end, and will not be able to display the response until the very end.
 Which is the opposite of what we want with streaming responses.
 
