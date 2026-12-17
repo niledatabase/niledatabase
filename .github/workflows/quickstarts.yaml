@@ -1,0 +1,66 @@
+name: Quickstarts
+
+# Installs, builds and runs each quickstart the way its docs page says, against Nile's
+# test container, and drives its main flow. Runs weekly too, because the quickstarts have
+# no lockfiles: a new release of a dependency can break them without any change here.
+on:
+  pull_request:
+    branches:
+      - "main"
+    paths:
+      - "examples/quickstart/**"
+      - ".github/quickstarts/**"
+      - ".github/workflows/quickstarts.yaml"
+  schedule:
+    - cron: "17 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  quickstart:
+    name: ${{ matrix.quickstart }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        quickstart: [nextjs, node_react, python, drizzle, prisma]
+    services:
+      nile:
+        image: ghcr.io/niledatabase/testingcontainer:latest
+        # Nile Auth goes on 3100 because the Node quickstart's backend uses 3000.
+        ports:
+          - 5432:5432
+          - 3100:3000
+        options: >-
+          --health-cmd="curl -fsS http://127.0.0.1:10000/"
+          --health-interval 5s
+          --health-timeout 2m
+          --health-retries 10
+    steps:
+      - name: Check out repo
+        uses: actions/checkout@v4
+
+      - name: Setup node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Setup python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Run the quickstart and its main flow
+        run: .github/quickstarts/check.sh ${{ matrix.quickstart }}
+        env:
+          ARTIFACT_DIR: ${{ runner.temp }}/quickstart-output
+
+      - name: Upload logs and screenshots
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: quickstart-${{ matrix.quickstart }}
+          path: ${{ runner.temp }}/quickstart-output
