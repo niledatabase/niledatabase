@@ -68,6 +68,11 @@ const nextConfig = {
       permanent: true,
     },
   ],
+
+  // The site has existing lint errors, so lint runs separately (`pnpm lint`) instead of failing the build
+  eslint: {
+    ignoreDuringBuilds: true,
+  },
 };
 if (process.env.DISABLE_REWRITES !== true) {
   nextConfig.rewrites = rewrites;

@@ -1,6 +1,6 @@
 from passlib.hash import bcrypt
 import json
-from jose import JWTError, jwt
+import jwt
 from datetime import datetime, timedelta, timezone
 from fastapi import HTTPException, status
 import logging

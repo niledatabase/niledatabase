@@ -42,6 +42,7 @@ async def create_tenant(tenant:Tenant, request: Request, session = Depends(get_g
     user_tenant: TenantUsers = TenantUsers(user_id=user_id, tenant_id=tenant.id)
     session.add(user_tenant)
     session.commit()
+    session.refresh(tenant)
     return tenant
 
 @app.get("/api/tenants")

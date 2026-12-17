@@ -54,8 +54,9 @@ export async function findSimilarTasks(
 ): Promise<todo[]> {
   const embedding = await embedTask(title, EmbeddingTasks.SEARCH_QUERY);
 
-  // get similar tasks, no need to filter by tenant because we are already in the tenant context
-  const similarTasks = await tenantNile.db.query(
+  // get similar tasks, no need to filter by tenant because we are already in the tenant context.
+  // query() runs in that context; db.query() would bypass it and search every tenant's tasks.
+  const similarTasks = await tenantNile.query(
     `SELECT title, estimate FROM todos WHERE embedding <-> $1 < 1 ORDER BY embedding <-> $1 LIMIT 3;`,
     [embeddingToSQL(embedding)],
   );
