@@ -207,17 +207,17 @@ importers:
   examples/quickstart/nextjs:
     dependencies:
       '@niledatabase/client':
-        specifier: ^5.0.0
-        version: 5.3.3
+        specifier: 5.3.2
+        version: 5.3.2
       '@niledatabase/nextjs':
-        specifier: ^5.0.0
-        version: 5.3.3(@niledatabase/server@5.3.3)(next@15.5.31(@opentelemetry/api@1.9.0)(@playwright/test@1.52.0)(@types/node@20.19.43)(react-dom@19.1.0(react@19.1.0))(react@19.1.0))
+        specifier: 5.3.2
+        version: 5.3.2(@niledatabase/server@5.3.2)(next@15.5.31(@opentelemetry/api@1.9.0)(@playwright/test@1.52.0)(@types/node@20.19.43)(react-dom@19.1.0(react@19.1.0))(react@19.1.0))
       '@niledatabase/react':
-        specifier: ^5.0.0
-        version: 5.3.3(@niledatabase/client@5.3.3)(@tanstack/react-query@5.108.7(@types/react@18.3.33)(react@19.1.0))(@types/react-dom@18.3.7(@types/react@18.3.33))(@types/react@18.3.33)(react-dom@19.1.0(react@19.1.0))(react@19.1.0)
+        specifier: 5.3.2
+        version: 5.3.2(@niledatabase/client@5.3.2)(@tanstack/react-query@5.108.7(@types/react@18.3.33)(react@19.1.0))(@types/react-dom@18.3.7(@types/react@18.3.33))(@types/react@18.3.33)(ajv@8.20.0)(react-dom@19.1.0(react@19.1.0))(react@19.1.0)
       '@niledatabase/server':
-        specifier: ^5.0.0
-        version: 5.3.3
+        specifier: 5.3.2
+        version: 5.3.2
       '@radix-ui/react-checkbox':
         specifier: ^1.1.2
         version: 1.4.5(@types/react-dom@18.3.7(@types/react@18.3.33))(@types/react@18.3.33)(react-dom@19.1.0(react@19.1.0))(react@19.1.0)
@@ -301,17 +301,17 @@ importers:
         specifier: ^5.0.13
         version: 5.3.2
       '@niledatabase/client':
-        specifier: ^5.2.0
-        version: 5.3.3
+        specifier: 5.3.2
+        version: 5.3.2
       '@niledatabase/express':
-        specifier: ^5.2.0
-        version: 5.3.3(@niledatabase/server@5.3.3)(express@5.3.0)
+        specifier: 5.3.2
+        version: 5.3.2(@niledatabase/server@5.3.2)(express@5.3.0)
       '@niledatabase/react':
-        specifier: ^5.2.0
-        version: 5.3.3(@niledatabase/client@5.3.3)(@tanstack/react-query@5.108.7(@types/react@19.1.2)(react@19.1.0))(@types/react-dom@19.1.2(@types/react@19.1.2))(@types/react@19.1.2)(react-dom@19.1.0(react@19.1.0))(react@19.1.0)
+        specifier: 5.3.2
+        version: 5.3.2(@niledatabase/client@5.3.2)(@tanstack/react-query@5.108.7(@types/react@19.1.2)(react@19.1.0))(@types/react-dom@19.1.2(@types/react@19.1.2))(@types/react@19.1.2)(ajv@8.20.0)(react-dom@19.1.0(react@19.1.0))(react@19.1.0)
       '@niledatabase/server':
-        specifier: ^5.2.0
-        version: 5.3.3
+        specifier: 5.3.2
+        version: 5.3.2
       '@radix-ui/react-checkbox':
         specifier: ^1.1.4
         version: 1.4.5(@types/react-dom@19.1.2(@types/react@19.1.2))(@types/react@19.1.2)(react-dom@19.1.0(react@19.1.0))(react@19.1.0)
@@ -1415,6 +1415,84 @@ packages:
   '@fontsource/inter@5.3.2':
     resolution: {integrity: sha512-I+pXQo1WKffhFiryhbijhnUhoTYAy5WXaAXrRWe7VzMFEKUyQEnSrbNB3IogsYpw1rD0RUNm5SzrV5CCuBMQ7w==}
 
+  '@hookform/resolvers@5.9.2':
+    resolution: {integrity: sha512-RtjTnZqsC38s4NKp2XO3fD8IA5uyN4tB7McQ5C6uiMPcV+WWO8F+wVa3e+BXUpH2ScgxghAlwFRMVqjT9WChAQ==}
+    peerDependencies:
+      '@sinclair/typebox': '>=0.25.24'
+      '@standard-schema/spec': ^1.0.0
+      '@typeschema/main': '>=0.13.7'
+      '@vinejs/vine': ^2.0.0 || ^3.0.0 || ^4.0.0
+      ajv: ^8.12.0
+      ajv-errors: ^3.0.0
+      ajv-formats: ^2.1.1
+      arktype: ^2.0.0
+      ata-validator: ^1.23.0
+      class-transformer: '>=0.4.0'
+      class-validator: '>=0.12.0'
+      computed-types: ^1.0.0
+      effect: ^3.10.3
+      fluentvalidation-ts: ^3.0.0
+      fp-ts: ^2.7.0
+      io-ts: ^2.0.0
+      joi: ^17.0.0 || ^18.0.0
+      nope-validator: '>=0.12.0'
+      react-hook-form: ^7.55.0
+      superstruct: '>=0.12.0'
+      typanion: ^3.3.2
+      valibot: '>=0.31.0 || ^1.0.0-beta.4 || ^1.0.0-rc'
+      vest: '>=6.0.0'
+      yup: ^1.0.0
+      zod: ^3.25.0 || ^4.0.0
+    peerDependenciesMeta:
+      '@sinclair/typebox':
+        optional: true
+      '@standard-schema/spec':
+        optional: true
+      '@typeschema/main':
+        optional: true
+      '@vinejs/vine':
+        optional: true
+      ajv:
+        optional: true
+      ajv-errors:
+        optional: true
+      ajv-formats:
+        optional: true
+      arktype:
+        optional: true
+      ata-validator:
+        optional: true
+      class-transformer:
+        optional: true
+      class-validator:
+        optional: true
+      computed-types:
+        optional: true
+      effect:
+        optional: true
+      fluentvalidation-ts:
+        optional: true
+      fp-ts:
+        optional: true
+      io-ts:
+        optional: true
+      joi:
+        optional: true
+      nope-validator:
+        optional: true
+      superstruct:
+        optional: true
+      typanion:
+        optional: true
+      valibot:
+        optional: true
+      vest:
+        optional: true
+      yup:
+        optional: true
+      zod:
+        optional: true
+
   '@humanwhocodes/config-array@0.13.0':
     resolution: {integrity: sha512-DZLEEqFWQFiyK6h5YIeynKx7JlvCYWL0cImfSRXZ9l4Sg2efkFGTuFf6vzXjK1cq6IYkU+Eg/JizXw+TD2vRNw==}
     engines: {node: '>=10.10.0'}
@@ -1927,16 +2005,25 @@ packages:
     cpu: [x64]
     os: [win32]
 
+  '@niledatabase/client@5.3.2':
+    resolution: {integrity: sha512-DaacRNCz5ECNRuEekFTOcxb0APGrNNeDNnTN2VkcT/3B/GTW+dguLAUofVH1UL6TrA4w7jx5R99u7FwIQTCJFQ==}
+    engines: {node: '>=20.0'}
+
   '@niledatabase/client@5.3.3':
     resolution: {integrity: sha512-XlqBjeB279Rg5JQEmo4KlQW9upFbrEcnDHIcNzM1cVUdlR4IILaP31psxV14/6wL64gU5U2ZTqiJdPD4oxF9NQ==}
     engines: {node: '>=20.0.0'}
 
-  '@niledatabase/express@5.3.3':
-    resolution: {integrity: sha512-7Brx0OTVeigj9ZhHRWDwu1QcCqmUUbM0MEy5tQBusRZz/bwAjuFhuL67IbhMgKRx5bSPGE/E6FX0rzX0AtIa5A==}
-    engines: {node: '>=20.0.0'}
+  '@niledatabase/express@5.3.2':
+    resolution: {integrity: sha512-kkos0Vh8X4qe9I1r4x99sg4Wys7610xvzD04sFA/mZd8hJJjI4vf8piFLPBP218nY51CgNuDvgH2yr2IBqqq/w==}
     peerDependencies:
-      '@niledatabase/server': ^5.2.0
+      '@niledatabase/server': '>=5.2.0'
       express: ^5.0.0 || ^4.0.0
+
+  '@niledatabase/nextjs@5.3.2':
+    resolution: {integrity: sha512-ha0tB65YiNpkLLgajqmcHOkeTEceAq1NCxXok1jDK5tfJX8EM/UVHuq3SIWOdovuUszqENn1XTFbQSqlh3pung==}
+    peerDependencies:
+      '@niledatabase/server': '>=5.2.0'
+      next: '>=15.3.6'
 
   '@niledatabase/nextjs@5.3.3':
     resolution: {integrity: sha512-UFYroF4awLRGL0gwIpP5+ietB1yZKkXNiDBL15Jij13BS5aMqWIqpp2m7MX6u1G66jxPC9TLsa2r6WoWJy8asQ==}
@@ -1944,6 +2031,15 @@ packages:
     peerDependencies:
       '@niledatabase/server': ^5.2.0
       next: '>=15.4.7'
+
+  '@niledatabase/react@5.3.2':
+    resolution: {integrity: sha512-8M/puKJEXotUM2+H5ETWvaLq12pyN8BhARffW7qSoyAqKekRdaw6YCm7n5cHteHJpEIFEhbg/RJleZ4L7lfhew==}
+    engines: {node: '>=20.0'}
+    peerDependencies:
+      '@niledatabase/client': '>=5.0.0-alpha'
+      '@tanstack/react-query': ^5.23.0
+      react: ^19.0.0
+      react-dom: ^19.0.0
 
   '@niledatabase/react@5.3.3':
     resolution: {integrity: sha512-cgPdBB4HuXWW7ej6MdTHHgE4ocXAVAh/IiAVCNXMahv3Dg4Nn5XLE7qtA6GWI8082d2FGmRzQOF/RulE88qlkA==}
@@ -1953,6 +2049,10 @@ packages:
       '@tanstack/react-query': ^5.23.0
       react: ^18.2.0 || ^19.0.0
       react-dom: ^18.2.0 || ^19.0.0
+
+  '@niledatabase/server@5.3.2':
+    resolution: {integrity: sha512-eqGI4Mj0Mzww9W/DaJL8YwEl9gsgE2SUNigS2pf9sJyoawC48xs4SFX7e8qb+oFcfm+SWQmLBv3CYKA9m2R08g==}
+    engines: {node: '>=18.0'}
 
   '@niledatabase/server@5.3.3':
     resolution: {integrity: sha512-Jy0n0IGhHxEXXQEx+po3GkwPoY3JgpTdUIgxAGHuAbG+C+vs8A8Y/lbxgHrHWXSf1Jga0BrwE6RlfHdnbtGtWw==}
@@ -2860,6 +2960,9 @@ packages:
 
   '@rushstack/eslint-patch@1.16.1':
     resolution: {integrity: sha512-TvZbIpeKqGQQ7X0zSCvPH9riMSFQFSggnfBjFZ1mEoILW+UuXCKwOoPcgjMwiUtRqFZ8jWhPJc4um14vC6I4ag==}
+
+  '@standard-schema/utils@0.3.0':
+    resolution: {integrity: sha512-e7Mew686owMaPJVNNLs55PUvgz371nKgwsc4vxE49zsODpJEnxgxRo2y/OKrqueavXgZNMDVj3DdHFlaSAeU8g==}
 
   '@svgr/babel-plugin-add-jsx-attribute@8.0.0':
     resolution: {integrity: sha512-b9MIk7yhdS1pMCZM8VeNfUlSKVRhsHZNMl5O9SfaX0l0t5wjdgu4IDzGB8bpnGBBOjGST3rRFVsaaEtI4W6f7g==}
@@ -7755,6 +7858,13 @@ snapshots:
 
   '@fontsource/inter@5.3.2': {}
 
+  '@hookform/resolvers@5.9.2(ajv@8.20.0)(react-hook-form@7.55.0(react@19.1.0))':
+    dependencies:
+      '@standard-schema/utils': 0.3.0
+      react-hook-form: 7.55.0(react@19.1.0)
+    optionalDependencies:
+      ajv: 8.20.0
+
   '@humanwhocodes/config-array@0.13.0':
     dependencies:
       '@humanwhocodes/object-schema': 2.0.3
@@ -8277,17 +8387,112 @@ snapshots:
   '@next/swc-win32-x64-msvc@15.5.31':
     optional: true
 
+  '@niledatabase/client@5.3.2': {}
+
   '@niledatabase/client@5.3.3': {}
 
-  '@niledatabase/express@5.3.3(@niledatabase/server@5.3.3)(express@5.3.0)':
+  '@niledatabase/express@5.3.2(@niledatabase/server@5.3.2)(express@5.3.0)':
     dependencies:
-      '@niledatabase/server': 5.3.3
+      '@niledatabase/server': 5.3.2
       express: 5.3.0
+
+  '@niledatabase/nextjs@5.3.2(@niledatabase/server@5.3.2)(next@15.5.31(@opentelemetry/api@1.9.0)(@playwright/test@1.52.0)(@types/node@20.19.43)(react-dom@19.1.0(react@19.1.0))(react@19.1.0))':
+    dependencies:
+      '@niledatabase/server': 5.3.2
+      next: 15.5.31(@opentelemetry/api@1.9.0)(@playwright/test@1.52.0)(@types/node@20.19.43)(react-dom@19.1.0(react@19.1.0))(react@19.1.0)
 
   '@niledatabase/nextjs@5.3.3(@niledatabase/server@5.3.3)(next@15.5.31(@opentelemetry/api@1.9.0)(@playwright/test@1.52.0)(@types/node@20.19.43)(react-dom@19.1.0(react@19.1.0))(react@19.1.0))':
     dependencies:
       '@niledatabase/server': 5.3.3
       next: 15.5.31(@opentelemetry/api@1.9.0)(@playwright/test@1.52.0)(@types/node@20.19.43)(react-dom@19.1.0(react@19.1.0))(react@19.1.0)
+
+  '@niledatabase/react@5.3.2(@niledatabase/client@5.3.2)(@tanstack/react-query@5.108.7(@types/react@18.3.33)(react@19.1.0))(@types/react-dom@18.3.7(@types/react@18.3.33))(@types/react@18.3.33)(ajv@8.20.0)(react-dom@19.1.0(react@19.1.0))(react@19.1.0)':
+    dependencies:
+      '@hookform/resolvers': 5.9.2(ajv@8.20.0)(react-hook-form@7.55.0(react@19.1.0))
+      '@niledatabase/client': 5.3.2
+      '@radix-ui/react-dialog': 1.3.5(@types/react-dom@18.3.7(@types/react@18.3.33))(@types/react@18.3.33)(react-dom@19.1.0(react@19.1.0))(react@19.1.0)
+      '@radix-ui/react-dropdown-menu': 2.3.0(@types/react-dom@18.3.7(@types/react@18.3.33))(@types/react@18.3.33)(react-dom@19.1.0(react@19.1.0))(react@19.1.0)
+      '@radix-ui/react-label': 2.1.20(@types/react-dom@18.3.7(@types/react@18.3.33))(@types/react@18.3.33)(react-dom@19.1.0(react@19.1.0))(react@19.1.0)
+      '@radix-ui/react-slot': 1.5.3(@types/react-dom@18.3.7(@types/react@18.3.33))(@types/react@18.3.33)(react-dom@19.1.0(react@19.1.0))(react@19.1.0)
+      '@radix-ui/react-tooltip': 1.5.0(@types/react-dom@18.3.7(@types/react@18.3.33))(@types/react@18.3.33)(react-dom@19.1.0(react@19.1.0))(react@19.1.0)
+      '@tanstack/react-query': 5.108.7(@types/react@18.3.33)(react@19.1.0)
+      lucide-react: 0.511.0(react@19.1.0)
+      react: 19.1.0
+      react-dom: 19.1.0(react@19.1.0)
+      react-hook-form: 7.55.0(react@19.1.0)
+      react-is: 19.3.1
+      react-qr-code: 2.2.0(react@19.1.0)
+    transitivePeerDependencies:
+      - '@sinclair/typebox'
+      - '@standard-schema/spec'
+      - '@types/react'
+      - '@types/react-dom'
+      - '@typeschema/main'
+      - '@vinejs/vine'
+      - ajv
+      - ajv-errors
+      - ajv-formats
+      - arktype
+      - ata-validator
+      - class-transformer
+      - class-validator
+      - computed-types
+      - effect
+      - fluentvalidation-ts
+      - fp-ts
+      - io-ts
+      - joi
+      - nope-validator
+      - superstruct
+      - typanion
+      - valibot
+      - vest
+      - yup
+      - zod
+
+  '@niledatabase/react@5.3.2(@niledatabase/client@5.3.2)(@tanstack/react-query@5.108.7(@types/react@19.1.2)(react@19.1.0))(@types/react-dom@19.1.2(@types/react@19.1.2))(@types/react@19.1.2)(ajv@8.20.0)(react-dom@19.1.0(react@19.1.0))(react@19.1.0)':
+    dependencies:
+      '@hookform/resolvers': 5.9.2(ajv@8.20.0)(react-hook-form@7.55.0(react@19.1.0))
+      '@niledatabase/client': 5.3.2
+      '@radix-ui/react-dialog': 1.3.5(@types/react-dom@19.1.2(@types/react@19.1.2))(@types/react@19.1.2)(react-dom@19.1.0(react@19.1.0))(react@19.1.0)
+      '@radix-ui/react-dropdown-menu': 2.3.0(@types/react-dom@19.1.2(@types/react@19.1.2))(@types/react@19.1.2)(react-dom@19.1.0(react@19.1.0))(react@19.1.0)
+      '@radix-ui/react-label': 2.1.20(@types/react-dom@19.1.2(@types/react@19.1.2))(@types/react@19.1.2)(react-dom@19.1.0(react@19.1.0))(react@19.1.0)
+      '@radix-ui/react-slot': 1.5.3(@types/react-dom@19.1.2(@types/react@19.1.2))(@types/react@19.1.2)(react-dom@19.1.0(react@19.1.0))(react@19.1.0)
+      '@radix-ui/react-tooltip': 1.5.0(@types/react-dom@19.1.2(@types/react@19.1.2))(@types/react@19.1.2)(react-dom@19.1.0(react@19.1.0))(react@19.1.0)
+      '@tanstack/react-query': 5.108.7(@types/react@19.1.2)(react@19.1.0)
+      lucide-react: 0.511.0(react@19.1.0)
+      react: 19.1.0
+      react-dom: 19.1.0(react@19.1.0)
+      react-hook-form: 7.55.0(react@19.1.0)
+      react-is: 19.3.1
+      react-qr-code: 2.2.0(react@19.1.0)
+    transitivePeerDependencies:
+      - '@sinclair/typebox'
+      - '@standard-schema/spec'
+      - '@types/react'
+      - '@types/react-dom'
+      - '@typeschema/main'
+      - '@vinejs/vine'
+      - ajv
+      - ajv-errors
+      - ajv-formats
+      - arktype
+      - ata-validator
+      - class-transformer
+      - class-validator
+      - computed-types
+      - effect
+      - fluentvalidation-ts
+      - fp-ts
+      - io-ts
+      - joi
+      - nope-validator
+      - superstruct
+      - typanion
+      - valibot
+      - vest
+      - yup
+      - zod
 
   '@niledatabase/react@5.3.3(@niledatabase/client@5.3.3)(@tanstack/react-query@5.108.7(@types/react@18.3.33)(react@19.1.0))(@types/react-dom@18.3.7(@types/react@18.3.33))(@types/react@18.3.33)(react-dom@19.1.0(react@19.1.0))(react@19.1.0)':
     dependencies:
@@ -8330,6 +8535,13 @@ snapshots:
     transitivePeerDependencies:
       - '@types/react'
       - '@types/react-dom'
+
+  '@niledatabase/server@5.3.2':
+    dependencies:
+      dotenv: 16.6.1
+      pg: 8.23.1
+    transitivePeerDependencies:
+      - pg-native
 
   '@niledatabase/server@5.3.3':
     dependencies:
@@ -9498,6 +9710,8 @@ snapshots:
   '@rtsao/scc@1.1.0': {}
 
   '@rushstack/eslint-patch@1.16.1': {}
+
+  '@standard-schema/utils@0.3.0': {}
 
   '@svgr/babel-plugin-add-jsx-attribute@8.0.0(@babel/core@7.29.20)':
     dependencies:
@@ -11128,7 +11342,7 @@ snapshots:
       eslint: 9.2.0
       eslint-import-resolver-node: 0.3.10
       eslint-import-resolver-typescript: 3.10.1(eslint-plugin-import@2.32.0(@typescript-eslint/parser@8.76.0(eslint@9.2.0)(typescript@5.8.3))(eslint@9.2.0))(eslint@9.2.0)
-      eslint-plugin-import: 2.32.0(@typescript-eslint/parser@8.76.0(eslint@9.2.0)(typescript@5.8.3))(eslint-import-resolver-typescript@3.10.1(eslint-plugin-import@2.32.0(@typescript-eslint/parser@8.76.0(eslint@9.2.0)(typescript@5.8.3))(eslint@9.2.0))(eslint@9.2.0))(eslint@9.2.0)
+      eslint-plugin-import: 2.32.0(@typescript-eslint/parser@8.76.0(eslint@9.2.0)(typescript@5.8.3))(eslint-import-resolver-typescript@3.10.1)(eslint@9.2.0)
       eslint-plugin-jsx-a11y: 6.10.2(eslint@9.2.0)
       eslint-plugin-react: 7.37.5(eslint@9.2.0)
       eslint-plugin-react-hooks: 5.2.0(eslint@9.2.0)
@@ -11160,7 +11374,7 @@ snapshots:
       tinyglobby: 0.2.17
       unrs-resolver: 1.13.0
     optionalDependencies:
-      eslint-plugin-import: 2.32.0(@typescript-eslint/parser@8.76.0(eslint@9.2.0)(typescript@5.8.3))(eslint-import-resolver-typescript@3.10.1(eslint-plugin-import@2.32.0(@typescript-eslint/parser@8.76.0(eslint@9.2.0)(typescript@5.8.3))(eslint@9.2.0))(eslint@9.2.0))(eslint@9.2.0)
+      eslint-plugin-import: 2.32.0(@typescript-eslint/parser@8.76.0(eslint@9.2.0)(typescript@5.8.3))(eslint-import-resolver-typescript@3.10.1)(eslint@9.2.0)
     transitivePeerDependencies:
       - supports-color
 
@@ -11175,7 +11389,7 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  eslint-plugin-import@2.32.0(@typescript-eslint/parser@8.76.0(eslint@9.2.0)(typescript@5.8.3))(eslint-import-resolver-typescript@3.10.1(eslint-plugin-import@2.32.0(@typescript-eslint/parser@8.76.0(eslint@9.2.0)(typescript@5.8.3))(eslint@9.2.0))(eslint@9.2.0))(eslint@9.2.0):
+  eslint-plugin-import@2.32.0(@typescript-eslint/parser@8.76.0(eslint@9.2.0)(typescript@5.8.3))(eslint-import-resolver-typescript@3.10.1)(eslint@9.2.0):
     dependencies:
       '@rtsao/scc': 1.1.0
       array-includes: 3.2.1

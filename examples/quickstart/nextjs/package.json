@@ -9,10 +9,10 @@
     "lint": "next lint"
   },
   "dependencies": {
-    "@niledatabase/client": "^5.0.0",
-    "@niledatabase/nextjs": "^5.0.0",
-    "@niledatabase/react": "^5.0.0",
-    "@niledatabase/server": "^5.0.0",
+    "@niledatabase/client": "5.3.2",
+    "@niledatabase/nextjs": "5.3.2",
+    "@niledatabase/react": "5.3.2",
+    "@niledatabase/server": "5.3.2",
     "@radix-ui/react-checkbox": "^1.1.2",
     "@radix-ui/react-dialog": "^1.1.2",
     "@radix-ui/react-slot": "^1.0.2",
