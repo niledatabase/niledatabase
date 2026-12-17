@@ -24,8 +24,7 @@ In this blog, I'm going to explain how I built Serverless Sales Insights applica
   poster="/blog/2024-09-22-nile_modal/sales_insights.webp"
 />
 
-I'll start by introducing the architecture I went with, explain some key design decisions, and then demonstrate how easy it is to use Modal and Nile together with some code snippets. You can find all the code for the app including deployment instructions [here](https://github.com/niledatabase/niledatabase/tree/main/examples/ai/sales_insight), and you can try it for
-yourself [here](https://gwenshap--sales-insight-web-fastapi-app.modal.run/).
+I'll start by introducing the architecture I went with, explain some key design decisions, and then demonstrate how easy it is to use Modal and Nile together with some code snippets. You can find all the code for the app including deployment instructions [here](https://github.com/niledatabase/niledatabase/tree/examples-archive/examples/ai/sales_insight).
 
 ## Architecture
 
@@ -56,7 +55,7 @@ it can be a great learning experience to run a model yourself at least once.
 
 ## Implementation Highlights
 
-Enough with the fluff! Lets take a look at how we built all this. The [entire example code](https://github.com/niledatabase/niledatabase/tree/main/examples/ai/sales_insight) is small and most of it is
+Enough with the fluff! Lets take a look at how we built all this. The [entire example code](https://github.com/niledatabase/niledatabase/tree/examples-archive/examples/ai/sales_insight) is small and most of it is
 standard web application things. So I'll guide you through the interesting bits.
 
 ### Serving backend and frontend from Modal
@@ -124,7 +123,7 @@ You can see here that when telling Modal to create an entry point here, I also a
 
 We use SQLAlchemy as the ORM and SQL Model to integrate it with FastAPI. This allowed us to use the same data model definitions both to handle REST requests and responses, and to persist the data in the database.
 In order to connect SQLAlchemy to our database, we used the environment variable that was created from a Modal secret. After creating the database in Nile, we generated a connection string with credentials,
-and stored it as a Modal secret (The [README](https://github.com/niledatabase/niledatabase/tree/main/examples/ai/sales_insight) has step-by-step instructions on how to do this).
+and stored it as a Modal secret (The [README](https://github.com/niledatabase/niledatabase/tree/examples-archive/examples/ai/sales_insight) has step-by-step instructions on how to do this).
 
 As you've seen above, when we defined the webapp as a Modal function, we asked Modal to load the DATABASE_URL secret for us. This secret is automatically available as an environment variable.
 
@@ -244,7 +243,7 @@ But how do we deploy the LLM?
 We used a framework called vLLM that can be used to deploy a wide range of models. There are two ways to use it - via HTTP API compatible with OpenAI, or by calling generate directly. We opted for the latter.
 
 Before deploying anything, you need to download the model and weights to a volume (just like we did for the UI assets earlier). Instead of downloading the weights to local disk
-and then uploading them to modal, it is much faster to run [a small function on Modal](https://github.com/niledatabase/niledatabase/blob/main/examples/ai/sales_insight/download_llama.py) that downloads
+and then uploading them to modal, it is much faster to run [a small function on Modal](https://github.com/niledatabase/niledatabase/blob/examples-archive/examples/ai/sales_insight/download_llama.py) that downloads
 the weights to an attached volume. Later we’ll attach this volume to the LLM image.
 
 In order to use vLLM, we install it on an image and mount the volume with the model weights:

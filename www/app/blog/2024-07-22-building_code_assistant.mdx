@@ -10,13 +10,13 @@ export const metadata = {
 
 Few months ago, I knew almost nothing about AI. I used ChatGPT and Co-Pilot (I'm civilized, after all), but a lot of the content around AI was Greek to me.
 Terms like models, transformers, training, inference, RAG, attention, and agents were unfamiliar. Last week, I have completed my first end-to-end AI-based product:
-[AI Code Assistant](https://code-assist-nile.vercel.app/). It is a tool for exploring new code bases by chatting with a virtual “senior developer” who
+AI Code Assistant. It is a tool for exploring new code bases by chatting with a virtual “senior developer” who
 is deeply familiar with the code. In the journey to build a full-fledged AI product, I learned a lot about AI - which I'm about to share with you.
 
 In the [previous blog in the series](https://www.thenile.dev/blog/all-about-ai), we discussed core AI concepts -
 generative models, transformers, RAG, embeddings and a lot more. In this blog, I'll share how I built the AI Code
 Assistant. I'll cover the design decisions, the implementation details, and the gotchas I encountered along the way.
-You can follow along with the [source code](https://github.com/niledatabase/niledatabase/tree/main/examples/ai/code_assist/), and if you want to experiment with it yourself,
+You can follow along with the [source code](https://github.com/niledatabase/niledatabase/tree/examples-archive/examples/ai/code_assist/), and if you want to experiment with it yourself,
 you can sign up for a [Nile account](https://thenile.dev) and create a free database for these experiments.
 
 ## High level RAG architecture
@@ -215,7 +215,7 @@ use-cases become significantly more complex.
 
 The ingestion phase is the process of loading the source documents, splitting them into chunks, generating vector embeddings, storing them in a database, and optionally indexing the vectors.
 
-Because ingestion isn't part of the Code Assistant user-facing flow, I could do all the work in a [script](https://github.com/niledatabase/niledatabase/blob/main/examples/ai/code_assist/src/lib/OrgRepoEmbedder.ts),
+Because ingestion isn't part of the Code Assistant user-facing flow, I could do all the work in a [script](https://github.com/niledatabase/niledatabase/blob/examples-archive/examples/ai/code_assist/src/lib/OrgRepoEmbedder.ts),
 running on my laptop. This made it easy to load the data - I could clone the repositories I wanted to embed and work with local files, rather than figure out the Github APIs.
 
 The embedding model's I've experimented with (both OSS and proprietary) all accepted at least 8K input tokens. While embedding various repositories, I discovered that most
@@ -286,7 +286,7 @@ If needed, we roll back the entire operation and re-try later. Very useful while
 
 The conversation phase is the process of taking the user question, generating a vector embedding, searching the stored vectors for related chunks, and then
 sending the question with the related text and a creative prompt to the model. When the model responds, the question and answer are stored and displayed to the user.
-This is all implemented in the [API handler](https://github.com/niledatabase/niledatabase/blob/main/examples/ai/code_assist/src/app/api/embed-query/route.ts).
+This is all implemented in the [API handler](https://github.com/niledatabase/niledatabase/blob/examples-archive/examples/ai/code_assist/src/app/api/embed-query/route.ts).
 
 Embedding the user question is straightforward, we re-used the `createVectorEmbedding` method from the ingestion phase.
 

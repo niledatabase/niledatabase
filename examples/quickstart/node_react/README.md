@@ -2,7 +2,6 @@
 
 This template shows how to use Nile in NodeJS and React for an AI-native multi-tenant todo list application.
 
-- [Live demo](https://demo-todo-node.fly.dev)
 - [Video guide](https://youtu.be/6Lm3-YeLzks)
 - [Step by step guide](https://thenile.dev/docs/getting-started/languages/node)
 

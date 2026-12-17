@@ -2,7 +2,6 @@
 
 This template shows how to use Nile with NextJS 13 for a multi-tenant AI-native todo list application.
 
-- [Live demo](https://nextjs-quickstart-omega.vercel.app)
 - [Video guide](https://www.youtube.com/watch?v=Eo0dDROnJGg)
 - [Step by step guide](https://thenile.dev/docs/getting-started/languages/nextjs)
 
