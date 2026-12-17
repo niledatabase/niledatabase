@@ -79,7 +79,7 @@ This technique is known as [RAG architecture](https://www.thenile.dev/docs/ai-em
     ```
 
     Rename `.env.example` to `.env`
-    Update NILE_USER and NILE_PASSWORD with the credentials you picked up in the previous step. It should look something like this:
+    Update NILEDB_USER, NILEDB_PASSWORD, NILEDB_API_URL and NILEDB_POSTGRES_URL with the credentials you picked up in the previous step. It should look something like this:
 
     ```bash
     # Private env vars that should never show up in the browser
@@ -88,7 +88,8 @@ This technique is known as [RAG architecture](https://www.thenile.dev/docs/ai-em
     NILEDB_PASSWORD=0d11b8e5-fbbc-4639-be44-8ab72947ec5b
     # URL of the frontend, for the post-signup redirect
     FE_URL = "http://localhost:3006"
-    NILEDB_API_URL=https://eu-central-1.api.dev.thenile.dev/databases/018ec979-2412-7062-9cda-35ae6fea7837
+    NILEDB_API_URL=https://us-west-2.api.thenile.dev/v2/databases/<database_id>
+    NILEDB_POSTGRES_URL=postgres://us-west-2.db.thenile.dev:5432/<database_name>
 
     # for AI estimates
     AI_API_KEY=your_api_key_for_openai_compatible_service
@@ -109,10 +110,10 @@ This technique is known as [RAG architecture](https://www.thenile.dev/docs/ai-em
     Start both NodeJS api server and the React frontend
 
     ```bash
-    npm start
+    npm run dev
     ```
 
-    Go to http://localhost:3000 in a browser to see the app.
+    Go to http://localhost:3006 in a browser to see the app.
 
     You can try a few things in the app:
 
