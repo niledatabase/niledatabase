@@ -19,16 +19,16 @@
     "clsx": "^2.1.1",
     "format": "^0.2.2",
     "highlight.js": "^11.11.1",
-    "js-cookie": "^3.0.5",
+    "js-cookie": "^3.0.8",
     "jsonwebtoken": "^9.0.2",
     "jwt-decode": "^3.1.2",
-    "next": "^15.5.9",
+    "next": "^15.5.31",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "react-syntax-highlighter": "^15.6.1",
     "tailwind-merge": "^2.5.4",
     "tailwindcss-animate": "^1.0.7",
-    "uuid": "^9.0.1"
+    "uuid": "^11.1.1"
   },
   "overrides": {
     "prismjs": "1.30.0"

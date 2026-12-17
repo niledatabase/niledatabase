@@ -18,18 +18,18 @@
   "dependencies": {
     "@prisma/client": "^5.5.2",
     "dotenv": "^16.3.1",
-    "express": "^4.21.1",
+    "express": "^5.3.0",
     "express-basic-auth": "^1.2.1",
     "openai": "^4.53.2",
-    "path-to-regexp": "^8.2.0",
+    "path-to-regexp": "^8.4.2",
     "pg": "^8.11.3",
     "postgres": "^3.4.1",
     "ts-node": "^10.9.1",
-    "uuid": "^10.0.0"
+    "uuid": "^11.1.1"
   },
   "devDependencies": {
     "@flydotio/dockerfile": "^0.5.0",
-    "@types/express": "^4.17.20",
+    "@types/express": "^5.0.6",
     "@types/pg": "^8.10.7",
     "prisma": "^5.5.2",
     "ts-node": "^10.9.1",

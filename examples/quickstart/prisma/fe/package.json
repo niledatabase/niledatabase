@@ -10,24 +10,24 @@
     "lint": "next lint"
   },
   "dependencies": {
+    "@emotion/react": "^11.14.0",
+    "@emotion/styled": "^11.14.1",
     "@mui/joy": "^5.0.0-beta.11",
     "@niledatabase/client": "^5.0.0",
     "@niledatabase/nextjs": "^5.0.0",
     "@niledatabase/react": "^5.0.0",
     "@niledatabase/server": "^5.0.0",
     "@radix-ui/react-slot": "^1.0.2",
-    "ai": "4.2.6",
     "clsx": "^2.1.1",
     "highlight.js": "^11.9.0",
-    "js-cookie": "^3.0.5",
+    "js-cookie": "^3.0.8",
     "jwt-decode": "^3.1.2",
-    "langchain": "0.3.19",
-    "next": "^15.5.9",
+    "next": "^15.5.31",
     "react": "^19",
     "react-dom": "^19",
     "react-syntax-highlighter": "^15.6.1",
     "tailwind-merge": "^2.5.4",
-    "uuid": "^9.0.1"
+    "uuid": "^11.1.1"
   },
   "devDependencies": {
     "@types/js-cookie": "^3.0.5",

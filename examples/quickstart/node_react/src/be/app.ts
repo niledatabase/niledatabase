@@ -133,6 +133,6 @@ app.get('/insecure/all_todos', async (req, res) => {
 });
 
 // All other GET requests not handled before will return the React app's index.html
-app.get('*', (req, res) => {
+app.get('/{*splat}', (req, res) => {
   res.sendFile(path.join(__dirname, '../fe', 'index.html'));
 });
