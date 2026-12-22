@@ -21,7 +21,7 @@ NextAuth.js is an authentication library, rather than a service.
 This means that your users, sessions and accounts are stored in a database.
 If your existing database is PostgreSQL, you can use Nile Auth with the same database and this document will guide you through the migration.
 Otherwise, you'll need to migrate your data to PostgreSQL. Data migrations to PostgreSQL are not covered is beyond the scope of this guide,
-but you can reach out to us for [help](auth/help/community).
+but you can reach out to us for [help](/auth/help/community).
 
 <Steps>
 <Step title="Migrating NextAuth data to Nile Auth">
@@ -119,7 +119,7 @@ Nile Auth is a multi-tenant authentication service. By linking users to tenants,
 you can control their access to resources in your application and use Nile Auth organization components in your application.
 
 This section assumes that you are already using Nile as your database, your tenants exist in `tenants` table, and your data is in tenant-aware tables with tenant isolation.
-Migrating data from existing database into Nile's virtual tenant databases is out of scope for this guide, but you can reach out to us for [help](auth/help/community).
+Migrating data from existing database into Nile's virtual tenant databases is out of scope for this guide, but you can reach out to us for [help](/auth/help/community).
 
 In order to link users to tenants, you'll need to populate the `users.user_tenants` table with the relationships between users and tenants.
 You'll need to convert the current mapping of NextAuth.js users to tenants to the new Nile Auth user_tenants table.

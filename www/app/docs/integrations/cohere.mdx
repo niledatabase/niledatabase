@@ -75,7 +75,7 @@ cohere = cohere.Client('your-api-key')
 model = "embed-english-v3.0" # Replace with your favorite Cohere model
 ```
 
-Next, we'll set up the connection to the Nile database, register the pgvector client with the curson, and create a tenant who will own the todo items:
+Next, we'll set up the connection to the Nile database, register the pgvector client with the cursor, and create a tenant who will own the todo items:
 
 ```python
 conn = psycopg2.connect('postgresql://user:password@us-west-2.db.thenile.dev:5432/mydb')
