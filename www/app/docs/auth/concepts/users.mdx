@@ -72,7 +72,7 @@ const updatedUser = await nile.users.updateSelf({ name: 'user1' });
 
 ### Deleting Users
 
-Because user accounts are isolated, one user is unable to delete another. It is possible remove a user from a tenant from the built-in API. In order to to that, use `unlinkUser`
+Because user accounts are isolated, one user is unable to delete another. It is possible remove a user from a tenant from the built-in API. In order to do that, use `unlinkUser`
 
 ```typescript
 const unlinked = await nile.tenants.removeMember(user2.id);

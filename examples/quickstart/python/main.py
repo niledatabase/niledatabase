@@ -42,6 +42,7 @@ async def create_tenant(tenant:Tenant, request: Request, session = Depends(get_g
     user_tenant: TenantUsers = TenantUsers(user_id=user_id, tenant_id=tenant.id)
     session.add(user_tenant)
     session.commit()
+    session.refresh(tenant)
     return tenant
 
 @app.get("/api/tenants")
@@ -138,12 +139,12 @@ async def sign_up(email: Annotated[str, Body()], password: Annotated[str, Body()
     # Using raw SQL here due to combination of jsonb and crypt functions
     query = '''
     INSERT INTO auth.credentials(user_id, method, payload) VALUES 
-                                       ('{}', 'PASSWORD',
-                                       jsonb_build_object('crypt', 'crypt-bf/8', 'hash', public.crypt('{}', public.gen_salt('bf', 8))));
-    '''.format(user.id, password)
+                                       (:user_id, 'PASSWORD',
+                                       jsonb_build_object('crypt', 'crypt-bf/8', 'hash', public.crypt(:password, public.gen_salt('bf', 8))));
+    '''
     
     try:
-        credentials = session.execute(text(query))
+        credentials = session.execute(text(query), {"user_id": user.id, "password": password})
         session.commit()
     except SQLAlchemyError as e:
         logger.error(f"Error: {e}")

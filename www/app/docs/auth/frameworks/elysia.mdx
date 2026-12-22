@@ -24,7 +24,7 @@ application.
 </Step>
 
 <Step title="Configure the extension">
-The simplest way to use Nile with Elysia is to register the plugin. This will automatically mount Nile's default API routes ([authentication](/reference/api/auth), [tenant management](/reference/api/tenants), etc.) onto your Elysia application.
+The simplest way to use Nile with Elysia is to register the plugin. This will automatically mount Nile's default API routes ([authentication](/auth/sdk-reference/javascript/server/auth), [tenant management](/auth/sdk-reference/javascript/server/tenants), etc.) onto your Elysia application.
 
 ```typescript app.ts
 import { Elysia } from 'elysia';
@@ -160,4 +160,4 @@ Under the hood, the elysia plugin does the following:
 
 ### Handlers and paths
 
-The plugin iterates over the configured paths in the Nile Server SDK and registers them directly with your Elysia app instance. This ensures that all standard [authentication](/reference/api/auth) and [tenant management](/reference/api/tenants) routes are available without manual configuration.
+The plugin iterates over the configured paths in the Nile Server SDK and registers them directly with your Elysia app instance. This ensures that all standard [authentication](/auth/sdk-reference/javascript/server/auth) and [tenant management](/auth/sdk-reference/javascript/server/tenants) routes are available without manual configuration.

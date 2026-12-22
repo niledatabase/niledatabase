@@ -37,12 +37,12 @@
     "eslint": "9.2.0",
     "prettier": "^3.4.2",
     "prettier-plugin-tailwindcss": "^0.7.2",
-    "turbo": "^2.6.2"
+    "turbo": "^2.11.16"
   },
   "optionalDependencies": {
-    "@img/sharp-linux-x64": "^0.34.2",
+    "@img/sharp-linux-x64": "^0.35.6",
     "@swc/core-linux-x64-gnu": "^1.2.160",
-    "piscina": "^4.9.2"
+    "piscina": "^4.9.4"
   },
   "packageManager": "pnpm@10.24.0+sha512.01ff8ae71b4419903b65c60fb2dc9d34cf8bb6e06d03bde112ef38f7a34d6904c424ba66bea5cdcf12890230bf39f9580473140ed9c946fef328b6e5238a345a"
 }

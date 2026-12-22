@@ -83,6 +83,8 @@ In this quick tutorial, you will learn about Nile's tenant virtualization featur
     # These are used by the server to connect to Nile database
     NILEDB_USER=018ad484-0d52-7274-8639-057814be60c3
     NILEDB_PASSWORD=0d11b8e5-fbbc-4639-be44-8ab72947ec5b
+    NILEDB_API_URL=https://us-west-2.api.thenile.dev/v2/databases/<database_id>
+    NILEDB_POSTGRES_URL=postgres://us-west-2.db.thenile.dev:5432/<database_name>
 
     AI_API_KEY=your-ai-vendor-api-key
     AI_BASE_URL=https://api.fireworks.ai/inference/v1
@@ -105,7 +107,7 @@ In this quick tutorial, you will learn about Nile's tenant virtualization featur
 
     💡 Note: This example only works with Node 18 and above. You can check the version with `node -v`.
 
-    Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+    Open [http://localhost:6969](http://localhost:6969) with your browser to see the result.
 
     If all went well, your browser should show you the first page in the app, asking you to login or sign up.
 
