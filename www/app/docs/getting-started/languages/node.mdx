@@ -164,16 +164,17 @@ the route handler for `app.post("/api/tenants/:tenantId/todos"`. This handler ex
 This is what the handler code looks like:
 
 ```javascript
-const similarTasks = await findSimilarTasks(nile, title);
+const tenantNile = await nile.withContext({ tenantId: req.params.tenantId });
+const similarTasks = await findSimilarTasks(tenantNile, title);
 const estimate = await aiEstimate(title, similarTasks);
 const embedding = await embedTask(title, EmbeddingTasks.SEARCH_DOCUMENT);
 
-const newTodo = await nile.query(
+const newTodo = await nile.db.query(
   `INSERT INTO todos (tenant_id, title, complete, estimate, embedding)
   VALUES ($1, $2, $3, $4, $5)
   RETURNING *;`,
   [
-    nile.tenantId, // setting from context
+    nile.getContext().tenantId,
     title,
     complete || false,
     estimate,
@@ -192,8 +193,9 @@ Getting similar tasks is done by querying the database for tasks with similar em
 ```javascript
 const embedding = await embedTask(title, EmbeddingTasks.SEARCH_QUERY);
 
-// get similar tasks, no need to filter by tenant because we are already in the tenant context
-const similarTasks = await nile.db.query(
+// get similar tasks, no need to filter by tenant because we are already in the tenant context.
+// query() runs in that context; db.query() would bypass it and search every tenant's tasks.
+const similarTasks = await tenantNile.query(
   `SELECT title, estimate FROM todos WHERE embedding <-> $1 < 1 ORDER BY embedding <-> $1 LIMIT 3;`,
   [embeddingToSQL(embedding)],
 );
@@ -212,7 +214,8 @@ The `embedTask` function uses the embedding model to generate the embedding and 
 ```javascript
 let resp = await ai.embeddings.create({
   model: EMBEDDING_MODEL,
-  input: adjust_input(title, task),
+  input: title,
+  dimensions: 768,
 });
 ```
 
@@ -244,43 +247,36 @@ This estimate is then stored in the database along with the task and its vector 
 
 The NodeJS server uses the [Nile JS client](https://github.com/niledatabase/nile-js) to connect to Nile.
 
-When the Nile client is initialized, it uses the credentials you provided in the `.env` file to connect with the API:
+When the Nile client is initialized, it uses the credentials you provided in the `.env` file to connect with the API.
+The `nileExpress` extension from `@niledatabase/express` adds Nile's auth and tenant routes, such as `/api/tenants`, to the Express app, so the server doesn't define them itself:
 
 ```js
-const nile = Nile();
-```
-
-The application uses Express middleware to capture the tenant identity for the current request and set Nile context:
-
-```js
-app.param('tenantId', (req, res, next, tenantId) => {
-  nile.setContext({ tenantId });
-  next();
+const nile = Nile({
+  origin: fe_url,
+  debug: true,
+  extensions: [nileExpress(app)],
 });
 ```
 
-We use Nile SDK to both execute SQL and make API calls to Nile. For example, to create as new tenant:
+The routes for a tenant's todos create a tenant-scoped client with `nile.withContext()` and run their SQL with its `query()` method.
+Nile then executes the query in the tenant's virtual database, so the query needs no `where` clause:
 
 ```js
-app.post("/api/tenants", async (req, res) => {
-  const { name } = req.body;
-
-  if (!name) {
-    res.status(400).json({
-      message: "No tenant name provided",
-    });
-  }
-
+app.get('/api/tenants/:tenantId/todos', async (req, res) => {
   try {
-    const createTenantResponse = await nile.tenants.create({
-      name: name,
+    // No need for a "where" clause here because we are setting the tenant ID in the context
+    const tenantNile = await nile.withContext({
+      tenantId: req.params.tenantId,
     });
-    const tenant = await createTenantResponse.json();
-    res.json(tenant);
+    const todos = await tenantNile.query(
+      `SELECT * FROM todos
+       ORDER BY title`,
+    );
+    res.json(todos.rows);
   } catch (error: any) {
-    console.log("error creating tenant: " + error.message);
+    console.log('error listing tasks: ' + error.message);
     res.status(500).json({
-      message: "Internal Server Error",
+      message: 'Internal Server Error',
     });
   }
 });
