@@ -680,6 +680,122 @@
     {
       "source": "/reference/sdk-reference/javascript",
       "destination": "/auth/sdk-reference/javascript/overview"
+    },
+    {
+      "source": "/auth/quickstart",
+      "destination": "/auth/quickstarts/nextjs"
+    },
+    {
+      "source": "/reference",
+      "destination": "/auth/sdk-reference/javascript/overview"
+    },
+    {
+      "source": "/reference/sdk-reference",
+      "destination": "/auth/sdk-reference/javascript/overview"
+    },
+    {
+      "source": "/reference/sdk-reference/javascript/react",
+      "destination": "/auth/frameworks/react"
+    },
+    {
+      "source": "/user-authentication",
+      "destination": "/auth/introduction"
+    },
+    {
+      "source": "/user-authentication/email-login",
+      "destination": "/auth/quickstarts/nextjs"
+    },
+    {
+      "source": "/user-authentication/email-login/nextjs",
+      "destination": "/auth/quickstarts/nextjs"
+    },
+    {
+      "source": "/user-authentication/social-login/google",
+      "destination": "/auth/singlesignon/google"
+    },
+    {
+      "source": "/reference/api-reference/errors",
+      "destination": "/auth/help/errors"
+    },
+    {
+      "source": "/reference/api-reference/tenants",
+      "destination": "/auth/api-reference/tenants"
+    },
+    {
+      "source": "/reference/api-reference/tenants/create-tenant",
+      "destination": "/auth/api-reference/tenants"
+    },
+    {
+      "source": "/reference/api-reference/tenants/list-tenants",
+      "destination": "/auth/api-reference/tenants"
+    },
+    {
+      "source": "/reference/api-reference/tenants/get-tenant",
+      "destination": "/auth/api-reference/tenants"
+    },
+    {
+      "source": "/reference/api-reference/tenants/update-tenant",
+      "destination": "/auth/api-reference/tenants"
+    },
+    {
+      "source": "/reference/api-reference/tenants/delete-tenant",
+      "destination": "/auth/api-reference/tenants"
+    },
+    {
+      "source": "/reference/api-reference/users",
+      "destination": "/auth/api-reference/users"
+    },
+    {
+      "source": "/reference/api-reference/users/create-user",
+      "destination": "/auth/api-reference/users"
+    },
+    {
+      "source": "/reference/api-reference/users/create-tenant-user",
+      "destination": "/auth/api-reference/users"
+    },
+    {
+      "source": "/reference/api-reference/users/login-user",
+      "destination": "/auth/api-reference/users"
+    },
+    {
+      "source": "/reference/api-reference/users/login-tenant-user",
+      "destination": "/auth/api-reference/users"
+    },
+    {
+      "source": "/reference/api-reference/users/get-user",
+      "destination": "/auth/api-reference/users"
+    },
+    {
+      "source": "/reference/api-reference/users/get-tenant-user",
+      "destination": "/auth/api-reference/users"
+    },
+    {
+      "source": "/reference/api-reference/users/identify-user",
+      "destination": "/auth/api-reference/users"
+    },
+    {
+      "source": "/reference/api-reference/users/list-tenant-users",
+      "destination": "/auth/api-reference/users"
+    },
+    {
+      "source": "/tools",
+      "destination": "/postgres/tools/dbeaver"
+    },
+    {
+      "source": "/partners",
+      "destination": "/integrations/aws_bedrock"
+    },
+    {
+      "source": "/partners/netlify",
+      "destination": "/integrations/netlify"
+    },
+    {
+      "source": "/partners/vercel",
+      "destination": "/integrations/vercel"
+    },
+    {
+      "source": "/docs/getting-started",
+      "destination": "/getting-started/getting-started"
     }
   ]
 }
