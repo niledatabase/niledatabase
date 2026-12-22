@@ -638,8 +638,28 @@
       "destination": "/postgres/tools/psql"
     },
     {
-      "source": "/postgres/postgres/:slug*",
-      "destination": "/postgres/:slug*"
+      "source": "/postgres/postgres/createtable",
+      "destination": "/postgres/createtable"
+    },
+    {
+      "source": "/postgres/postgres/datatype",
+      "destination": "/postgres/datatype/numeric"
+    },
+    {
+      "source": "/postgres/postgres/indexes",
+      "destination": "/postgres/indexes"
+    },
+    {
+      "source": "/postgres/postgres/joins",
+      "destination": "/postgres/joins"
+    },
+    {
+      "source": "/postgres/postgres/views",
+      "destination": "/postgres/views"
+    },
+    {
+      "source": "/postgres/postgres/tools",
+      "destination": "/postgres/tools/dbeaver"
     },
     {
       "source": "/user-authentication/third-party/nextauth",
