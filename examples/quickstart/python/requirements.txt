@@ -14,7 +14,6 @@ idna==3.22
 numpy==2.3.5
 openai==1.37.0
 opentelemetry-api==1.46.1
-orjson==3.13.0
 passlib==1.7.4
 pgvector==0.3.2
 psycopg2-binary==2.9.13
