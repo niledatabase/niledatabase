@@ -269,7 +269,7 @@ app.get('/api/tenants/:tenantId/todos', async (req, res) => {
       tenantId: req.params.tenantId,
     });
     const todos = await tenantNile.query(
-      `SELECT * FROM todos 
+      `SELECT * FROM todos
        ORDER BY title`,
     );
     res.json(todos.rows);
