@@ -73,7 +73,7 @@ Pgvector supports 6 types of vector similarity operators:
         Used in similarity comparison or feature selection. Note that for
         normalized vectors, inner product will result in the same ranking as
         cosine distance, but is more efficient to calculate. So this is a good
-        choice if you use an embedding algorith that produces normalized vectors
+        choice if you use an embedding algorithm that produces normalized vectors
         (such as OpenAI's){' '}
       </td>
     </tr>
@@ -127,7 +127,7 @@ Pgvector supports 6 types of vector similarity operators:
       </td>
       <td>
         Used with binary vectors. Useful for comparing customers purchase
-        history, recommendation systems, similarites in terms used in different
+        history, recommendation systems, similarities in terms used in different
         texts, etc.
       </td>
     </tr>
@@ -354,7 +354,7 @@ WITH nearest_results AS MATERIALIZED (
 Even with iterative scans, pgvector limits the index scan in order to balance time, resource use and recall.
 Increasing these limits can increase query latency but potentially improve recall:
 
-HSNW has a configuration that controls the total number of rows that will be scanned by a query across all iterations (20,000 is the default):
+HNSW has a configuration that controls the total number of rows that will be scanned by a query across all iterations (20,000 is the default):
 
 ```sql
 SET hnsw.max_scan_tuples = 20000;
